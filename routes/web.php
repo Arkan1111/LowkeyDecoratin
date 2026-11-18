@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -7,11 +6,12 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminOrderController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\Auth\AdminLoginController;
 
 // HALAMAN UTAMA
 Route::get('/', function () {
     if (!auth()->check()) {
-        return redirect()->route('login');
+        return view('customer.home');
     }
 
     return match (auth()->user()->role) {
@@ -22,8 +22,7 @@ Route::get('/', function () {
     };
 });
 
-
-// LOGIN DAN REGISTER
+// LOGIN DAN REGISTER CUSTOMER
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('login');
@@ -36,8 +35,15 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/register', [AuthController::class, 'register'])
         ->name('register.post');
-});
 
+    // LOGIN ADMIN / STAFF
+    Route::get('/admin/login', [AdminLoginController::class, 'create'])
+        ->name('admin.login');
+
+    Route::post('/admin/login', [AdminLoginController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('admin.login.store');
+});
 
 // LOGOUT
 Route::post('/logout', [AuthController::class, 'logout'])
@@ -48,11 +54,9 @@ Route::post('/logout', [AuthController::class, 'logout'])
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->group(function () {
-
         Route::get('/dashboard', [AdminController::class, 'index'])
             ->name('admin.dashboard');
 
-        // KATEGORI
         Route::get('/categories', [AdminController::class, 'categories'])
             ->name('admin.categories');
 
@@ -65,7 +69,6 @@ Route::middleware(['auth', 'role:admin'])
         Route::delete('/categories/{category}', [AdminController::class, 'destroyCategory'])
             ->name('admin.categories.destroy');
 
-        // PRODUK
         Route::get('/products', [AdminController::class, 'products'])
             ->name('admin.products');
 
@@ -78,7 +81,6 @@ Route::middleware(['auth', 'role:admin'])
         Route::delete('/products/{product}', [AdminController::class, 'destroyProduct'])
             ->name('admin.products.destroy');
 
-        // MANAJEMEN PESANAN
         Route::get('/orders', [AdminOrderController::class, 'index'])
             ->name('admin.orders');
 
@@ -90,7 +92,6 @@ Route::middleware(['auth', 'role:admin'])
 Route::middleware(['auth', 'role:keuangan'])
     ->prefix('keuangan')
     ->group(function () {
-
         Route::get('/dashboard', [FinanceController::class, 'index'])
             ->name('keuangan.dashboard');
 
@@ -105,7 +106,6 @@ Route::middleware(['auth', 'role:keuangan'])
 Route::middleware(['auth', 'role:customer'])
     ->prefix('customer')
     ->group(function () {
-
         Route::get('/dashboard', [CustomerController::class, 'index'])
             ->name('customer.dashboard');
 
