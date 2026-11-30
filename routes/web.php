@@ -8,6 +8,7 @@ use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PettyCashController;
 
 // HALAMAN UTAMA
 Route::get('/', function () {
@@ -54,6 +55,7 @@ Route::post('/logout', [AuthController::class, 'logout'])
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->group(function () {
+
         Route::get('/dashboard', [AdminController::class, 'index'])
             ->name('admin.dashboard');
 
@@ -92,9 +94,12 @@ Route::middleware(['auth', 'role:admin'])
 Route::middleware(['auth', 'role:keuangan'])
     ->prefix('keuangan')
     ->group(function () {
+
+        // DASHBOARD
         Route::get('/dashboard', [FinanceController::class, 'index'])
             ->name('keuangan.dashboard');
 
+        // LAPORAN
         Route::get('/laporan', [FinanceController::class, 'report'])
             ->name('keuangan.laporan');
 
@@ -104,6 +109,7 @@ Route::middleware(['auth', 'role:keuangan'])
         Route::delete('/transactions/{transaction}', [FinanceController::class, 'destroy'])
             ->name('keuangan.transactions.destroy');
 
+        // PEMBAYARAN
         Route::get('/pembayaran', [PaymentController::class, 'index'])
             ->name('keuangan.pembayaran');
 
@@ -112,12 +118,26 @@ Route::middleware(['auth', 'role:keuangan'])
 
         Route::put('/pembayaran/{order}/reject', [PaymentController::class, 'reject'])
             ->name('keuangan.pembayaran.reject');
+
+        // PETTY CASH
+        Route::get('/petty-cash', [PettyCashController::class, 'index'])
+            ->name('keuangan.petty-cash');
+
+        Route::post('/petty-cash', [PettyCashController::class, 'store'])
+            ->name('keuangan.petty-cash.store');
+
+        Route::put('/petty-cash/{pettyCash}', [PettyCashController::class, 'update'])
+            ->name('keuangan.petty-cash.update');
+
+        Route::delete('/petty-cash/{pettyCash}', [PettyCashController::class, 'destroy'])
+            ->name('keuangan.petty-cash.destroy');
     });
 
 // CUSTOMER
 Route::middleware(['auth', 'role:customer'])
     ->prefix('customer')
     ->group(function () {
+
         Route::get('/dashboard', [CustomerController::class, 'index'])
             ->name('customer.dashboard');
 
