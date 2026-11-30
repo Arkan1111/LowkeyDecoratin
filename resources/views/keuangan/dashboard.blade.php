@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finance Dashboard - LowkeyDecoratin</title>
+    <title>Dashboard Keuangan - LowkeyDecoratin</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
@@ -41,12 +41,7 @@
             z-index: 10;
         }
 
-        .brand {
-            font-size: 19px;
-            font-weight: 800;
-            letter-spacing: 1px;
-        }
-
+        .brand { font-size: 19px; font-weight: 800; letter-spacing: 1px; }
         .subtitle {
             font-size: 10px;
             letter-spacing: 2px;
@@ -81,13 +76,9 @@
             color: white;
         }
 
-        .sidebar a.active {
-            border-left: 3px solid #52c99c;
-        }
+        .sidebar a.active { border-left: 3px solid #52c99c; }
 
-        .logout {
-            margin-top: auto;
-        }
+        .logout { margin-top: auto; }
 
         .logout button {
             width: 100%;
@@ -115,16 +106,8 @@
             margin-bottom: 30px;
         }
 
-        .topbar h1 {
-            margin: 0 0 8px;
-            font-size: 26px;
-        }
-
-        .topbar p {
-            margin: 0;
-            color: var(--muted);
-            font-size: 13px;
-        }
+        .topbar h1 { margin: 0 0 8px; font-size: 26px; }
+        .topbar p { margin: 0; color: var(--muted); font-size: 13px; }
 
         .profile {
             display: flex;
@@ -155,10 +138,7 @@
             font-size: 11px;
         }
 
-        .section-heading {
-            margin: 0 0 16px;
-            font-size: 16px;
-        }
+        .section-heading { margin: 0 0 16px; font-size: 16px; }
 
         .stats {
             display: grid;
@@ -182,10 +162,7 @@
             margin-bottom: 19px;
         }
 
-        .stat-label {
-            color: var(--muted);
-            font-size: 12px;
-        }
+        .stat-label { color: var(--muted); font-size: 12px; }
 
         .stat-icon {
             width: 39px;
@@ -229,15 +206,8 @@
             margin-bottom: 22px;
         }
 
-        .card-heading h3 {
-            margin: 0;
-            font-size: 15px;
-        }
-
-        .card-heading span {
-            color: var(--muted);
-            font-size: 11px;
-        }
+        .card-heading h3 { margin: 0; font-size: 15px; }
+        .card-heading span { color: var(--muted); font-size: 11px; }
 
         .chart-card { margin-bottom: 24px; }
         .chart-wrap { height: 290px; position: relative; }
@@ -293,10 +263,7 @@
             font-size: 13px;
         }
 
-        .errors {
-            background: #fff0ef;
-            color: #ad4141;
-        }
+        .errors { background: #fff0ef; color: #ad4141; }
 
         .table-wrap { overflow-x: auto; }
 
@@ -321,10 +288,7 @@
 
         td { color: #526075; }
 
-        .code {
-            font-weight: 700;
-            color: #405675;
-        }
+        .code { font-weight: 700; color: #405675; }
 
         .type {
             display: inline-block;
@@ -334,15 +298,8 @@
             font-weight: 700;
         }
 
-        .type-income {
-            color: #23845e;
-            background: #e4f6ee;
-        }
-
-        .type-expense {
-            color: #c65353;
-            background: #fff0ef;
-        }
+        .type-income { color: #23845e; background: #e4f6ee; }
+        .type-expense { color: #c65353; background: #fff0ef; }
 
         .delete {
             padding: 8px 11px;
@@ -352,19 +309,10 @@
         }
 
         .delete:hover { background: #ffe1df; }
-
         .pagination { margin-top: 20px; }
 
-        .pagination nav p {
-            color: var(--muted);
-            font-size: 12px;
-        }
-
-        .pagination nav div {
-            display: flex;
-            gap: 5px;
-            align-items: center;
-        }
+        .pagination nav p { color: var(--muted); font-size: 12px; }
+        .pagination nav div { display: flex; gap: 5px; align-items: center; }
 
         .pagination a,
         .pagination span[aria-current="page"] span,
@@ -421,12 +369,19 @@
     <a href="{{ route('keuangan.dashboard') }}" class="active">
         <span>▦</span> Dashboard
     </a>
+
+    <a href="{{ route('keuangan.pembayaran') }}">
+        <span>💳</span> Verifikasi Pembayaran
+    </a>
+
     <a href="#pemasukan">
         <span>↗</span> Pemasukan
     </a>
+
     <a href="#pengeluaran">
         <span>↙</span> Pengeluaran
     </a>
+
     <a href="#riwayat">
         <span>▤</span> Riwayat Transaksi
     </a>
@@ -456,6 +411,10 @@
 
     @if(session('success'))
         <div class="alert">{{ session('success') }}</div>
+    @endif
+
+    @if(session('error'))
+        <div class="alert errors">{{ session('error') }}</div>
     @endif
 
     @if($errors->any())

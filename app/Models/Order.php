@@ -14,8 +14,18 @@ class Order extends Model
         'customer_name',
         'phone',
         'address',
-        'total_amount',
         'status',
+        'total_amount',
+        'payment_method',
+        'payment_status',
+        'payment_proof',
+        'paid_at',
+        'payment_note',
+    ];
+
+    protected $casts = [
+        'total_amount' => 'decimal:2',
+        'paid_at' => 'datetime',
     ];
 
     public function user(): BelongsTo
