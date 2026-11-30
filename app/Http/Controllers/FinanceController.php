@@ -9,11 +9,16 @@ use Illuminate\Support\Carbon;
 
 class FinanceController extends Controller
 {
+    /**
+     * Dashboard Keuangan
+     */
     public function index()
     {
-        $totalPemasukan = Transaction::where('type', 'pemasukan')->sum('amount');
+        $totalPemasukan = Transaction::where('type', 'pemasukan')
+            ->sum('amount');
 
-        $totalPengeluaran = Transaction::where('type', 'pengeluaran')->sum('amount');
+        $totalPengeluaran = Transaction::where('type', 'pengeluaran')
+            ->sum('amount');
 
         $totalSaldo = $totalPemasukan - $totalPengeluaran;
 
@@ -56,6 +61,67 @@ class FinanceController extends Controller
         ));
     }
 
+    /**
+     * Halaman Laporan Keuangan
+     */
+    public function report(Request $request)
+    {
+        $request->validate([
+            'start_date' => ['nullable', 'date'],
+            'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
+        ]);
+
+        $query = Transaction::query();
+
+        // Filter tanggal awal
+        if ($request->filled('start_date')) {
+            $query->whereDate(
+                'transaction_date',
+                '>=',
+                $request->start_date
+            );
+        }
+
+        // Filter tanggal akhir
+        if ($request->filled('end_date')) {
+            $query->whereDate(
+                'transaction_date',
+                '<=',
+                $request->end_date
+            );
+        }
+
+        // Menghitung total pemasukan
+        $totalPemasukan = (clone $query)
+            ->where('type', 'pemasukan')
+            ->sum('amount');
+
+        // Menghitung total pengeluaran
+        $totalPengeluaran = (clone $query)
+            ->where('type', 'pengeluaran')
+            ->sum('amount');
+
+        // Menghitung saldo
+        $totalSaldo = $totalPemasukan - $totalPengeluaran;
+
+        // Mengambil data transaksi
+        $transactions = (clone $query)
+            ->latest('transaction_date')
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('keuangan.laporan', compact(
+            'totalPemasukan',
+            'totalPengeluaran',
+            'totalSaldo',
+            'transactions'
+        ));
+    }
+
+    /**
+     * Menambahkan Transaksi
+     */
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -69,13 +135,22 @@ class FinanceController extends Controller
 
         Transaction::create($data);
 
-        return back()->with('success', 'Transaksi berhasil ditambahkan.');
+        return back()->with(
+            'success',
+            'Transaksi berhasil ditambahkan.'
+        );
     }
 
+    /**
+     * Menghapus Transaksi
+     */
     public function destroy(Transaction $transaction)
     {
         $transaction->delete();
 
-        return back()->with('success', 'Transaksi berhasil dihapus.');
+        return back()->with(
+            'success',
+            'Transaksi berhasil dihapus.'
+        );
     }
 }

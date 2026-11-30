@@ -3,97 +3,93 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
-use App\Http\Controllers\AdminOrderController;
-use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\FinanceController;
+use App\Http\Controllers\AdminOrderController;
 use App\Http\Controllers\Auth\AdminLoginController;
 
-// HALAMAN UTAMA
+/*
+|--------------------------------------------------------------------------
+| Halaman Utama
+|--------------------------------------------------------------------------
+*/
+
 Route::get('/', function () {
     if (!auth()->check()) {
-        return view('customer.home');
+        return redirect()->route('login');
     }
 
     return match (auth()->user()->role) {
         'admin' => redirect()->route('admin.dashboard'),
         'keuangan' => redirect()->route('keuangan.dashboard'),
         'customer' => redirect()->route('customer.dashboard'),
-        default => redirect()->route('login'),
+        default => abort(403),
     };
 });
 
-// LOGIN DAN REGISTER CUSTOMER
-Route::middleware('guest')->group(function () {
-    Route::get('/login', [AuthController::class, 'showLogin'])
-        ->name('login');
+/*
+|--------------------------------------------------------------------------
+| Autentikasi
+|--------------------------------------------------------------------------
+*/
 
-    Route::post('/login', [AuthController::class, 'login'])
-        ->name('login.post');
+Route::get('/login', [AuthController::class, 'showLogin'])
+    ->name('login');
 
-    Route::get('/register', [AuthController::class, 'showRegister'])
-        ->name('register');
+Route::post('/login', [AuthController::class, 'login'])
+    ->name('login.post');
 
-    Route::post('/register', [AuthController::class, 'register'])
-        ->name('register.post');
+Route::get('/register', [AuthController::class, 'showRegister'])
+    ->name('register');
 
-    // LOGIN ADMIN / STAFF
-    Route::get('/admin/login', [AdminLoginController::class, 'create'])
-        ->name('admin.login');
+Route::post('/register', [AuthController::class, 'register'])
+    ->name('register.post');
 
-    Route::post('/admin/login', [AdminLoginController::class, 'store'])
-        ->middleware('throttle:5,1')
-        ->name('admin.login.store');
-});
-
-// LOGOUT
 Route::post('/logout', [AuthController::class, 'logout'])
-    ->middleware('auth')
     ->name('logout');
 
-// ADMIN
+/*
+|--------------------------------------------------------------------------
+| Login Admin
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/admin/login', [AdminLoginController::class, 'showLogin'])
+    ->name('admin.login');
+
+Route::post('/admin/login', [AdminLoginController::class, 'login'])
+    ->name('admin.login.post');
+
+/*
+|--------------------------------------------------------------------------
+| Admin
+|--------------------------------------------------------------------------
+*/
+
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->group(function () {
         Route::get('/dashboard', [AdminController::class, 'index'])
             ->name('admin.dashboard');
 
-        Route::get('/categories', [AdminController::class, 'categories'])
-            ->name('admin.categories');
-
-        Route::post('/categories', [AdminController::class, 'storeCategory'])
-            ->name('admin.categories.store');
-
-        Route::put('/categories/{category}', [AdminController::class, 'updateCategory'])
-            ->name('admin.categories.update');
-
-        Route::delete('/categories/{category}', [AdminController::class, 'destroyCategory'])
-            ->name('admin.categories.destroy');
-
-        Route::get('/products', [AdminController::class, 'products'])
-            ->name('admin.products');
-
-        Route::post('/products', [AdminController::class, 'storeProduct'])
-            ->name('admin.products.store');
-
-        Route::put('/products/{product}', [AdminController::class, 'updateProduct'])
-            ->name('admin.products.update');
-
-        Route::delete('/products/{product}', [AdminController::class, 'destroyProduct'])
-            ->name('admin.products.destroy');
-
         Route::get('/orders', [AdminOrderController::class, 'index'])
-            ->name('admin.orders');
-
-        Route::put('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])
-            ->name('admin.orders.status');
+            ->name('admin.orders.index');
     });
 
-// KEUANGAN
+/*
+|--------------------------------------------------------------------------
+| Keuangan
+|--------------------------------------------------------------------------
+*/
+
 Route::middleware(['auth', 'role:keuangan'])
     ->prefix('keuangan')
     ->group(function () {
         Route::get('/dashboard', [FinanceController::class, 'index'])
             ->name('keuangan.dashboard');
+
+        Route::get('/laporan', [FinanceController::class, 'report'])
+            ->name('keuangan.laporan');
 
         Route::post('/transactions', [FinanceController::class, 'store'])
             ->name('keuangan.transactions.store');
@@ -102,16 +98,21 @@ Route::middleware(['auth', 'role:keuangan'])
             ->name('keuangan.transactions.destroy');
     });
 
-// CUSTOMER
+/*
+|--------------------------------------------------------------------------
+| Customer
+|--------------------------------------------------------------------------
+*/
+
 Route::middleware(['auth', 'role:customer'])
     ->prefix('customer')
     ->group(function () {
-        Route::get('/dashboard', [CustomerController::class, 'index'])
+        Route::get('/dashboard', [CustomerController::class, 'dashboard'])
             ->name('customer.dashboard');
-
-        Route::post('/checkout', [CustomerController::class, 'checkout'])
-            ->name('customer.checkout');
 
         Route::get('/orders', [CustomerController::class, 'orders'])
             ->name('customer.orders');
+
+        Route::post('/checkout', [CustomerController::class, 'checkout'])
+            ->name('customer.checkout');
     });
