@@ -7,6 +7,8 @@ use App\Http\Controllers\AdminOrderController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\Auth\AdminLoginController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PettyCashController;
 
 // HALAMAN UTAMA
 Route::get('/', function () {
@@ -22,7 +24,7 @@ Route::get('/', function () {
     };
 });
 
-// LOGIN DAN REGISTER CUSTOMER
+// LOGIN DAN REGISTER
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('login');
@@ -36,7 +38,6 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])
         ->name('register.post');
 
-    // LOGIN ADMIN / STAFF
     Route::get('/admin/login', [AdminLoginController::class, 'create'])
         ->name('admin.login');
 
@@ -54,6 +55,7 @@ Route::post('/logout', [AuthController::class, 'logout'])
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->group(function () {
+
         Route::get('/dashboard', [AdminController::class, 'index'])
             ->name('admin.dashboard');
 
@@ -92,20 +94,50 @@ Route::middleware(['auth', 'role:admin'])
 Route::middleware(['auth', 'role:keuangan'])
     ->prefix('keuangan')
     ->group(function () {
+
+        // DASHBOARD
         Route::get('/dashboard', [FinanceController::class, 'index'])
             ->name('keuangan.dashboard');
+
+        // LAPORAN
+        Route::get('/laporan', [FinanceController::class, 'report'])
+            ->name('keuangan.laporan');
 
         Route::post('/transactions', [FinanceController::class, 'store'])
             ->name('keuangan.transactions.store');
 
         Route::delete('/transactions/{transaction}', [FinanceController::class, 'destroy'])
             ->name('keuangan.transactions.destroy');
+
+        // PEMBAYARAN
+        Route::get('/pembayaran', [PaymentController::class, 'index'])
+            ->name('keuangan.pembayaran');
+
+        Route::put('/pembayaran/{order}/approve', [PaymentController::class, 'approve'])
+            ->name('keuangan.pembayaran.approve');
+
+        Route::put('/pembayaran/{order}/reject', [PaymentController::class, 'reject'])
+            ->name('keuangan.pembayaran.reject');
+
+        // PETTY CASH
+        Route::get('/petty-cash', [PettyCashController::class, 'index'])
+            ->name('keuangan.petty-cash');
+
+        Route::post('/petty-cash', [PettyCashController::class, 'store'])
+            ->name('keuangan.petty-cash.store');
+
+        Route::put('/petty-cash/{pettyCash}', [PettyCashController::class, 'update'])
+            ->name('keuangan.petty-cash.update');
+
+        Route::delete('/petty-cash/{pettyCash}', [PettyCashController::class, 'destroy'])
+            ->name('keuangan.petty-cash.destroy');
     });
 
 // CUSTOMER
 Route::middleware(['auth', 'role:customer'])
     ->prefix('customer')
     ->group(function () {
+
         Route::get('/dashboard', [CustomerController::class, 'index'])
             ->name('customer.dashboard');
 
@@ -114,4 +146,7 @@ Route::middleware(['auth', 'role:customer'])
 
         Route::get('/orders', [CustomerController::class, 'orders'])
             ->name('customer.orders');
+
+        Route::post('/orders/{order}/payment', [PaymentController::class, 'submit'])
+            ->name('customer.payment.submit');
     });
