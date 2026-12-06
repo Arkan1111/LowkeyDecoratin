@@ -7,6 +7,7 @@ use App\Http\Controllers\CustomerQuotaController;
 use App\Http\Controllers\Keuangan\DashboardController;
 use App\Http\Controllers\Keuangan\PaymentController;
 use App\Http\Controllers\Keuangan\PettyCashController;
+use App\Http\Controllers\Keuangan\FinancialReportController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -274,4 +275,16 @@ Route::middleware(['auth', 'role:keuangan'])
             PettyCashController::class,
             'store'
         ])->name('kas-kecil.store');
+
+        // MELIHAT LAPORAN KEUANGAN
+        Route::get('/laporan', [
+            FinancialReportController::class,
+            'index'
+        ])->name('laporan.index');
+
+        // EXPORT LAPORAN EXCEL
+        Route::get('/laporan/export', [
+            FinancialReportController::class,
+            'export'
+        ])->name('laporan.export');
     });

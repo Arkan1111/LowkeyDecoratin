@@ -15,3 +15,4 @@ import "../images/googlee.png";
 import "../css/keuangan-payments.css";
 import "../css/petty-cash.css";
 import "./petty-cash.js";
+import "../css/financial-report.css";

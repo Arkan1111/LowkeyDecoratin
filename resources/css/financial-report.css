@@ -1,0 +1,79 @@
+/* =========================================
+   LOWKEY DECORATION - FINANCIAL REPORT
+   Isolated report-* classes; inherits finance layout.
+========================================= */
+.report-page { display:flex; flex-direction:column; gap:20px; }
+.report-page * { box-sizing:border-box; }
+.report-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:18px; }
+.report-eyebrow { color:#946d38; font-size:9px; font-weight:700; letter-spacing:1.7px; }
+.report-heading h1 { margin:8px 0 5px; color:#2f241d; font:37px/1.12 Georgia,serif; }
+.report-heading p,.report-section-heading p { margin:0; color:#857b70; font-size:12px; line-height:1.6; }
+.report-export-button { min-height:42px; display:inline-flex; align-items:center; justify-content:center; gap:9px; padding:0 16px; border:0; border-radius:9px; background:#1d3b31; color:#fff; text-decoration:none; font-size:11px; font-weight:700; white-space:nowrap; transition:.2s ease; }
+.report-export-button:hover { background:#294b3e; transform:translateY(-1px); }
+.report-export-button svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.report-filter-panel,.report-chart-panel,.report-table-panel { padding:20px; border:1px solid #ece5dc; border-radius:15px; background:#fff; box-shadow:0 7px 22px rgba(58,45,31,.055); }
+.report-filter-form { display:grid; grid-template-columns:160px 160px 170px minmax(180px,1fr) auto; align-items:end; gap:12px; }
+.report-filter-field { display:flex; flex-direction:column; gap:7px; min-width:0; }
+.report-filter-field label { color:#665b4f; font-size:10px; font-weight:700; }
+.report-filter-field input,.report-filter-field select { width:100%; min-height:39px; padding:0 10px; border:1px solid #e9e1d7; border-radius:8px; outline:0; background:#fdfcf9; color:#51473d; font:11px Arial,Helvetica,sans-serif; }
+.report-filter-field input:focus,.report-filter-field select:focus { border-color:#b8945f; box-shadow:0 0 0 3px rgba(184,148,95,.12); }
+.report-filter-actions { display:flex; align-items:center; gap:8px; }
+.report-filter-button,.report-reset-button { min-height:39px; display:inline-flex; align-items:center; justify-content:center; padding:0 14px; border:0; border-radius:8px; font-size:10px; font-weight:700; text-decoration:none; cursor:pointer; }
+.report-filter-button { background:#b8945f; color:#fff; }
+.report-filter-button:hover { background:#946d38; }
+.report-reset-button { background:#f4eee6; color:#76634a; }
+.report-summary-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.report-summary-card { min-height:126px; display:flex; align-items:flex-start; gap:13px; padding:18px 16px; border:1px solid #ece5dc; border-radius:14px; background:#fff; box-shadow:0 7px 22px rgba(58,45,31,.045); }
+.report-card-icon { width:40px; height:40px; flex:0 0 40px; display:grid; place-items:center; border-radius:11px; background:#fbf0df; color:#a87a38; font:22px Georgia,serif; }
+.report-summary-card div { display:flex; flex-direction:column; gap:7px; min-width:0; }
+.report-summary-card div > span { color:#62584d; font-size:10px; font-weight:700; }
+.report-summary-card strong { color:#2f241d; font:clamp(19px,2vw,25px)/1.15 Georgia,serif; white-space:nowrap; }
+.report-summary-card small { color:#928679; font-size:9px; line-height:1.5; }
+.report-summary-card.expense-card .report-card-icon { background:#fce9df; color:#b96538; }
+.report-summary-card.net-card .report-card-icon { background:#eaf1e7; color:#52784e; }
+.report-summary-card.count-card .report-card-icon { background:#f1eee8; color:#806c51; }
+.report-section-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:17px; }
+.report-section-heading h2 { margin:6px 0 4px; color:#33271f; font:22px/1.2 Georgia,serif; }
+.report-chart-legend { display:flex; flex-wrap:wrap; align-items:center; gap:15px; padding-bottom:3px; }
+.report-chart-legend span { display:inline-flex; align-items:center; gap:6px; color:#81766a; font-size:9px; }
+.report-chart-legend i { width:8px; height:8px; display:inline-block; border-radius:50%; }
+.legend-income { background:#315849; }
+.legend-expense { background:#bf8d58; }
+.report-chart-scroll { position:relative; min-height:210px; overflow-x:auto; padding:0 8px 0; }
+.report-chart-bars { position:relative; z-index:1; min-width:max-content; height:190px; display:flex; align-items:stretch; gap:22px; padding:12px 10px 0; }
+.report-chart-month { width:76px; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:8px; }
+.report-chart-pair { width:100%; height:155px; display:flex; align-items:flex-end; justify-content:center; gap:6px; border-bottom:1px solid #e9e2d9; background:repeating-linear-gradient(to bottom,transparent 0,transparent 37px,#f0ece6 38px); }
+.report-chart-bar { width:19px; min-height:0; display:block; border-radius:4px 4px 0 0; transition:height .25s ease; }
+.bar-income { background:#315849; }
+.bar-expense { background:#bf8d58; }
+.report-chart-month small { color:#81766a; font-size:9px; white-space:nowrap; }
+.report-empty-chart { min-height:150px; display:grid; place-items:center; color:#928679; font-size:12px; }
+.report-export-link { display:inline-flex; align-items:center; gap:8px; color:#97682f; font-size:10px; font-weight:700; text-decoration:none; white-space:nowrap; }
+.report-export-link span { font-size:17px; }
+.report-table-wrap { width:100%; overflow-x:auto; }
+.report-table { width:100%; border-collapse:collapse; white-space:nowrap; }
+.report-table thead { background:#f5f1eb; }
+.report-table th { padding:12px 10px; color:#76695b; text-align:left; font-size:9px; font-weight:700; }
+.report-table th:first-child { border-radius:7px 0 0 7px; }
+.report-table th:last-child { border-radius:0 7px 7px 0; }
+.report-table td { padding:13px 10px; border-bottom:1px solid #f0ebe5; color:#655a4e; font-size:10px; }
+.report-table tbody tr:last-child td { border-bottom:0; }
+.report-description { max-width:230px; overflow:hidden; text-overflow:ellipsis; }
+.report-type-badge { display:inline-flex; align-items:center; padding:6px 9px; border-radius:30px; font-size:9px; font-weight:700; }
+.type-income { background:#e9f1e7; color:#52794e; }
+.type-expense { background:#fff0df; color:#b66a31; }
+.report-number { font-weight:700; }
+.text-income { color:#52794e !important; }
+.text-expense { color:#a65c3b !important; }
+.report-empty-row { padding:35px 10px !important; text-align:center; color:#928679 !important; }
+.report-pagination { display:flex; justify-content:flex-end; margin-top:17px; }
+.report-pagination nav { display:flex; align-items:center; gap:5px; }
+.report-pagination nav > div:first-child { display:none; }
+.report-pagination a,.report-pagination span[aria-current] span,.report-pagination button { min-width:31px; min-height:31px; display:inline-flex; align-items:center; justify-content:center; padding:0 9px; border:1px solid #ece5dc; border-radius:7px; background:#fff; color:#756a60; font-size:10px; text-decoration:none; }
+.report-pagination span[aria-current] span { border-color:#1d3b31; background:#1d3b31; color:#fff; }
+.report-pagination span[aria-disabled="true"] span { opacity:.45; }
+.report-footnote { margin:13px 0 0; color:#a09589; font-size:9px; }
+@media(max-width:1250px) { .report-filter-form { grid-template-columns:repeat(2,minmax(0,1fr)); } .report-filter-actions { grid-column:1/-1; } }
+@media(max-width:950px) { .report-summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:720px) { .report-heading { align-items:flex-start; flex-direction:column; } .report-heading h1 { font-size:30px; } .report-section-heading { align-items:flex-start; flex-direction:column; } .report-filter-form { grid-template-columns:1fr 1fr; } .report-search-field { grid-column:1/-1; } }
+@media(max-width:520px) { .report-summary-grid { grid-template-columns:1fr 1fr; gap:9px; } .report-summary-card { min-height:118px; gap:9px; padding:13px 10px; } .report-card-icon { width:33px; height:33px; flex-basis:33px; } .report-summary-card div > span { font-size:9px; } .report-summary-card strong { font-size:17px; } .report-summary-card small { font-size:8px; } .report-filter-panel,.report-chart-panel,.report-table-panel { padding:14px; } .report-filter-form { grid-template-columns:1fr; } .report-search-field,.report-filter-actions { grid-column:auto; } .report-filter-actions > * { flex:1; } .report-chart-legend { gap:9px; } }
