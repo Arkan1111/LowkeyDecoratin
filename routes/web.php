@@ -5,9 +5,11 @@ use App\Http\Controllers\Auth\CustomerRegisterController;
 use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\CustomerQuotaController;
 use App\Http\Controllers\Keuangan\DashboardController;
+use App\Http\Controllers\Keuangan\PaymentController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+
 
 // ==========================================
 // BERANDA PUBLIK (LANDING PAGE CUSTOMER)
@@ -214,7 +216,7 @@ Route::middleware(['auth', 'role:admin'])
 
 
 // ==========================================
-// DASHBOARD KEUANGAN
+// DASHBOARD DAN MANAJEMEN KEUANGAN
 // ==========================================
 
 Route::middleware(['auth', 'role:keuangan'])
@@ -227,4 +229,36 @@ Route::middleware(['auth', 'role:keuangan'])
             DashboardController::class,
             'index'
         ])->name('dashboard');
+
+
+        // ==================================
+        // MENGELOLA PEMBAYARAN
+        // ==================================
+
+        // DAFTAR PEMBAYARAN
+        Route::get('/pembayaran', [
+            PaymentController::class,
+            'index'
+        ])->name('pembayaran.index');
+
+        // DETAIL PEMBAYARAN
+        Route::get('/pembayaran/{payment}', [
+            PaymentController::class,
+            'show'
+        ])->whereNumber('payment')
+            ->name('pembayaran.show');
+
+        // VERIFIKASI PEMBAYARAN
+        Route::patch('/pembayaran/{payment}/verifikasi', [
+            PaymentController::class,
+            'verify'
+        ])->whereNumber('payment')
+            ->name('pembayaran.verify');
+
+        // TOLAK PEMBAYARAN
+        Route::patch('/pembayaran/{payment}/tolak', [
+            PaymentController::class,
+            'reject'
+        ])->whereNumber('payment')
+            ->name('pembayaran.reject');
     });
