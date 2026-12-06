@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\FinancialTransaction;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -70,7 +73,96 @@ class PaymentController extends Controller
             ->latest()
             ->get();
 
-        return view('keuangan.pembayaran', compact('orders'));
+        $reservationPayments = Payment::with(['reservation.details.package', 'user'])
+            ->latest()
+            ->get();
+
+        return view('keuangan.pembayaran', compact('orders', 'reservationPayments'));
+    }
+
+    // KEUANGAN: Menyetujui pembayaran reservasi dekorasi
+    public function approveReservationPayment(Payment $payment)
+    {
+        DB::transaction(function () use ($payment) {
+            $payment = Payment::with('reservation')
+                ->whereKey($payment->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($payment->status !== 'menunggu_verifikasi') {
+                abort(403, 'Pembayaran reservasi ini sudah diproses.');
+            }
+
+            $payment->update([
+                'status' => 'valid',
+                'rejection_reason' => null,
+                'verified_by' => Auth::id(),
+                'verified_at' => now(),
+            ]);
+
+            $reservation = $payment->reservation()->lockForUpdate()->firstOrFail();
+            $totalVerified = (float) $reservation->payments()->where('status', 'valid')->sum('amount');
+
+            if ($totalVerified >= (float) $reservation->total_amount) {
+                $reservation->update(['status' => 'lunas']);
+            } elseif (in_array($reservation->status, ['menunggu', 'diterima'], true)) {
+                $reservation->update(['status' => 'dp_dibayar']);
+            }
+
+            $lastBalance = (float) (FinancialTransaction::latest('id')->value('balance_after') ?? 0);
+
+            FinancialTransaction::firstOrCreate(
+                ['payment_id' => $payment->id],
+                [
+                    'type' => 'pemasukan',
+                    'category' => $payment->payment_type === 'dp' ? 'Pembayaran DP' : 'Pelunasan',
+                    'amount' => $payment->amount,
+                    'balance_after' => $lastBalance + (float) $payment->amount,
+                    'description' => 'Pembayaran ' . strtoupper($payment->payment_type) . ' reservasi ' . $reservation->reservation_code,
+                    'transaction_date' => now()->toDateString(),
+                    'created_by' => Auth::id(),
+                ]
+            );
+
+            Transaction::create([
+                'transaction_code' => 'TRX-' . strtoupper(Str::random(8)),
+                'type' => 'pemasukan',
+                'description' => 'Pembayaran ' . strtoupper($payment->payment_type) . ' reservasi ' . $reservation->reservation_code,
+                'amount' => $payment->amount,
+                'transaction_date' => now()->toDateString(),
+            ]);
+        });
+
+        return back()->with(
+            'success',
+            'Pembayaran reservasi berhasil diverifikasi, status reservasi diperbarui, dan dicatat sebagai pemasukan.'
+        );
+    }
+
+    // KEUANGAN: Menolak pembayaran reservasi dekorasi
+    public function rejectReservationPayment(Request $request, Payment $payment)
+    {
+        $data = $request->validate([
+            'rejection_reason' => ['required', 'string', 'max:1000'],
+        ], [
+            'rejection_reason.required' => 'Alasan penolakan wajib diisi.',
+        ]);
+
+        $payment = Payment::whereKey($payment->id)
+            ->where('status', 'menunggu_verifikasi')
+            ->firstOrFail();
+
+        $payment->update([
+            'status' => 'ditolak',
+            'rejection_reason' => $data['rejection_reason'],
+            'verified_by' => Auth::id(),
+            'verified_at' => now(),
+        ]);
+
+        return back()->with(
+            'success',
+            'Pembayaran reservasi ditolak. Customer dapat mengunggah ulang bukti pembayaran.'
+        );
     }
 
     // KEUANGAN: Menyetujui pembayaran

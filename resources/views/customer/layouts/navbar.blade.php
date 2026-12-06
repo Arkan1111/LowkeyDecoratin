@@ -1,30 +1,35 @@
 @php
 $navigation = [
-[
-'label' => 'Beranda',
-'url' => url('/'),
-'active' => request()->is('/')
-],
-[
-'label' => 'Paket Dekorasi',
-'url' => url('/#paket'),
-'active' => false
-],
-[
-'label' => 'Kalender Ketersediaan',
-'url' => url('/#ketersediaan'),
-'active' => false
-],
-[
-'label' => 'Reservasi Online',
-'url' => url('/reservasi'),
-'active' => request()->is('reservasi*')
-],
-[
-'label' => 'Cek Status & Pembayaran',
-'url' => url('/cek-status-pembayaran'),
-'active' => request()->is('cek-status-pembayaran*')
-],
+    [
+        'label' => 'Beranda',
+        'url' => route('home'),
+        'active' => request()->routeIs('home'),
+    ],
+    [
+        'label' => 'Paket Dekorasi',
+        'url' => route('customer.packages'),
+        'active' => request()->routeIs('customer.packages*'),
+    ],
+    [
+        'label' => 'Inspirasi',
+        'url' => route('customer.inspirations'),
+        'active' => request()->routeIs('customer.inspirations*'),
+    ],
+    [
+        'label' => 'Cek Kuota',
+        'url' => route('customer.cek-kuota'),
+        'active' => request()->routeIs('customer.cek-kuota'),
+    ],
+    [
+        'label' => 'Reservasi Online',
+        'url' => route('customer.reservations.create'),
+        'active' => request()->routeIs('customer.reservations.create'),
+    ],
+    [
+        'label' => 'Status & Pembayaran',
+        'url' => route('customer.reservations.index'),
+        'active' => request()->routeIs('customer.reservations.index', 'customer.reservations.show'),
+    ],
 ];
 @endphp
 
@@ -33,7 +38,7 @@ $navigation = [
     <div class="cust-navbar">
 
         {{-- LOGO DAN BRAND --}}
-        <a href="{{ url('/') }}" class="cust-brand">
+        <a href="{{ route('home') }}" class="cust-brand">
 
             <img
                 src="{{ Vite::asset('resources/images/lowkey-removebg-preview.png') }}"
@@ -86,7 +91,7 @@ $navigation = [
 
                 {{-- WHATSAPP CONTACT --}}
                 <a
-                    href="https://wa.me/6281234567890?text={{ urlencode('Halo Loki Decoration, saya ingin konsultasi dekorasi.') }}"
+                    href="https://wa.me/6281234567890?text={{ urlencode('Halo Lowkey Decoration, saya ingin konsultasi dekorasi.') }}"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="cust-contact">
@@ -122,11 +127,24 @@ $navigation = [
                 </a>
 
                 @auth
-                    <div style="display: flex; align-items: center; gap: 12px;">
-                        <span style="font-size: 14px; color: #555;">Halo, <strong>{{ Auth::user()->name }}</strong></span>
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        @if (Auth::user()->role === 'admin')
+                            <a href="{{ route('admin.dashboard') }}" class="cust-login-button">
+                                Panel Admin
+                            </a>
+                        @elseif (Auth::user()->role === 'keuangan')
+                            <a href="{{ route('keuangan.dashboard') }}" class="cust-login-button">
+                                Panel Keuangan
+                            </a>
+                        @else
+                            <a href="{{ route('customer.reservations.index') }}" class="cust-nav-link" style="font-weight: 600;">
+                                {{ Auth::user()->name }}
+                            </a>
+                        @endif
+
                         <form action="{{ route('logout') }}" method="POST" style="margin: 0;">
                             @csrf
-                            <button type="submit" class="cust-login-button" style="background: #a33; border: none; cursor: pointer;">
+                            <button type="submit" class="cust-login-button" style="background: #8f2d2d; border: none; cursor: pointer;">
                                 Logout
                             </button>
                         </form>

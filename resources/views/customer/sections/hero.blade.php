@@ -76,7 +76,7 @@
     </div>
 
     {{-- FORM KETERSEDIAAN --}}
- <form action="{{ route('customer.cek-kuota') }}" method="GET" class="cd-availability">
+ <form action="{{ route('customer.cek-kuota') }}" method="GET" class="cd-availability" id="ketersediaan">
 
     <div class="cd-availability-item">
         <label>JENIS ACARA</label>

@@ -247,7 +247,7 @@
             <button type="button" class="admin-modal-close" onclick="closePackageModal()" aria-label="Tutup">×</button>
         </div>
 
-        <form id="packageForm" action="{{ route('admin.packages.store') }}" method="POST" class="admin-demo-form" style="max-height: 80vh; overflow-y: auto;">
+        <form id="packageForm" action="{{ route('admin.packages.store') }}" method="POST" enctype="multipart/form-data" class="admin-demo-form" style="max-height: 80vh; overflow-y: auto;">
             @csrf
             <div id="methodContainer"></div>
 
@@ -301,6 +301,11 @@
             <label id="featuresWrap">
                 Daftar Fasilitas (Khusus Paket - Satu per baris Enter)
                 <textarea name="features" id="modalFeatures" rows="4" placeholder="Backdrop 3x3 meter&#10;Lighting Spotlight&#10;Bunga Fresh Import"></textarea>
+            </label>
+
+            <label>
+                Foto Sampul Paket (Opsional, JPG/PNG/WEBP maks. 5MB)
+                <input type="file" name="image" id="modalImage" accept=".jpg,.jpeg,.png,.webp">
             </label>
 
             <label>

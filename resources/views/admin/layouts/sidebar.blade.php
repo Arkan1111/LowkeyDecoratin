@@ -28,6 +28,13 @@
             <span>Mengelola Data Paket &amp; Add-on</span><i></i>
         </a>
 
+        <a href="{{ url('/admin/kategori') }}" class="admin-nav-link {{ request()->is('admin/kategori*') ? 'active' : '' }}" @if(request()->is('admin/kategori*')) aria-current="page" @endif>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h10" />
+            </svg>
+            <span>Mengelola Data Kategori</span><i></i>
+        </a>
+
         <a href="{{ url('/admin/reservasi') }}" class="admin-nav-link {{ request()->is('admin/reservasi*') ? 'active' : '' }}" @if(request()->is('admin/reservasi*')) aria-current="page" @endif>
             <svg viewBox="0 0 24 24" aria-hidden="true">
                 <rect x="3" y="5" width="18" height="16" rx="2" />

@@ -204,7 +204,81 @@
         </div>
     @endif
 
-    @if($orders->isEmpty())
+    @if(isset($reservationPayments) && $reservationPayments->isNotEmpty())
+        <h2 style="margin: 0 0 14px; font-size: 20px;">Pembayaran Reservasi Dekorasi</h2>
+
+        @foreach($reservationPayments as $rPayment)
+            <div class="card">
+                <h3>
+                    Reservasi #{{ $rPayment->reservation->reservation_code ?? $rPayment->reservation_id }}
+                    ({{ strtoupper($rPayment->payment_type) }})
+                </h3>
+
+                <div class="details">
+                    <div class="detail">
+                        <small>Nama Customer</small>
+                        <strong>{{ $rPayment->user->name ?? 'Customer' }}</strong>
+                    </div>
+                    <div class="detail">
+                        <small>Nominal Transfer</small>
+                        <strong>Rp {{ number_format((float) $rPayment->amount, 0, ',', '.') }}</strong>
+                    </div>
+                    <div class="detail">
+                        <small>Bank / Pengirim</small>
+                        <strong>{{ $rPayment->bank_name ?? '-' }} — {{ $rPayment->sender_name ?? '-' }}</strong>
+                    </div>
+                    <div class="detail">
+                        <small>Status Verifikasi</small>
+                        <span class="status">{{ ucfirst(str_replace('_', ' ', $rPayment->status)) }}</span>
+                    </div>
+                </div>
+
+                @if($rPayment->proof_image)
+                    <a class="proof"
+                       href="{{ asset('storage/' . $rPayment->proof_image) }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Lihat / Unduh Bukti Pembayaran
+                    </a>
+                @endif
+
+                @if($rPayment->status === 'menunggu_verifikasi')
+                    <div class="actions">
+                        <form
+                            action="{{ route('keuangan.pembayaran.reservation.approve', $rPayment->id) }}"
+                            method="POST"
+                            onsubmit="return confirm('Yakin ingin menyetujui pembayaran reservasi ini?')">
+                            @csrf
+                            @method('PUT')
+                            <button type="submit" class="approve">Setujui Pembayaran</button>
+                        </form>
+                    </div>
+
+                    <form
+                        action="{{ route('keuangan.pembayaran.reservation.reject', $rPayment->id) }}"
+                        method="POST"
+                        style="margin-top:18px;"
+                        onsubmit="return confirm('Yakin ingin menolak pembayaran reservasi ini?')">
+                        @csrf
+                        @method('PUT')
+                        <label><strong>Alasan Penolakan</strong></label>
+                        <textarea name="rejection_reason" required maxlength="1000" placeholder="Tuliskan alasan penolakan..."></textarea>
+                        <div class="actions">
+                            <button type="submit" class="reject">Tolak Pembayaran</button>
+                        </div>
+                    </form>
+                @elseif($rPayment->status === 'valid')
+                    <p style="color:#198754;font-weight:bold;">Pembayaran reservasi sudah diverifikasi.</p>
+                @elseif($rPayment->status === 'ditolak')
+                    <p style="color:#dc3545;font-weight:bold;">Pembayaran ditolak: {{ $rPayment->rejection_reason }}</p>
+                @endif
+            </div>
+        @endforeach
+
+        <hr style="margin: 28px 0; border: 0; border-top: 1px solid #e1e4ea;">
+    @endif
+
+    @if($orders->isEmpty() && (!isset($reservationPayments) || $reservationPayments->isEmpty()))
 
         <div class="empty">
             <h3>Belum Ada Pembayaran</h3>
@@ -563,7 +637,81 @@
         </div>
     @endif
 
-    @if($orders->isEmpty())
+    @if(isset($reservationPayments) && $reservationPayments->isNotEmpty())
+        <h2 style="margin: 0 0 14px; font-size: 20px;">Pembayaran Reservasi Dekorasi</h2>
+
+        @foreach($reservationPayments as $rPayment)
+            <div class="card">
+                <h3>
+                    Reservasi #{{ $rPayment->reservation->reservation_code ?? $rPayment->reservation_id }}
+                    ({{ strtoupper($rPayment->payment_type) }})
+                </h3>
+
+                <div class="details">
+                    <div class="detail">
+                        <small>Nama Customer</small>
+                        <strong>{{ $rPayment->user->name ?? 'Customer' }}</strong>
+                    </div>
+                    <div class="detail">
+                        <small>Nominal Transfer</small>
+                        <strong>Rp {{ number_format((float) $rPayment->amount, 0, ',', '.') }}</strong>
+                    </div>
+                    <div class="detail">
+                        <small>Bank / Pengirim</small>
+                        <strong>{{ $rPayment->bank_name ?? '-' }} — {{ $rPayment->sender_name ?? '-' }}</strong>
+                    </div>
+                    <div class="detail">
+                        <small>Status Verifikasi</small>
+                        <span class="status">{{ ucfirst(str_replace('_', ' ', $rPayment->status)) }}</span>
+                    </div>
+                </div>
+
+                @if($rPayment->proof_image)
+                    <a class="proof"
+                       href="{{ asset('storage/' . $rPayment->proof_image) }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Lihat / Unduh Bukti Pembayaran
+                    </a>
+                @endif
+
+                @if($rPayment->status === 'menunggu_verifikasi')
+                    <div class="actions">
+                        <form
+                            action="{{ route('keuangan.pembayaran.reservation.approve', $rPayment->id) }}"
+                            method="POST"
+                            onsubmit="return confirm('Yakin ingin menyetujui pembayaran reservasi ini?')">
+                            @csrf
+                            @method('PUT')
+                            <button type="submit" class="approve">Setujui Pembayaran</button>
+                        </form>
+                    </div>
+
+                    <form
+                        action="{{ route('keuangan.pembayaran.reservation.reject', $rPayment->id) }}"
+                        method="POST"
+                        style="margin-top:18px;"
+                        onsubmit="return confirm('Yakin ingin menolak pembayaran reservasi ini?')">
+                        @csrf
+                        @method('PUT')
+                        <label><strong>Alasan Penolakan</strong></label>
+                        <textarea name="rejection_reason" required maxlength="1000" placeholder="Tuliskan alasan penolakan..."></textarea>
+                        <div class="actions">
+                            <button type="submit" class="reject">Tolak Pembayaran</button>
+                        </div>
+                    </form>
+                @elseif($rPayment->status === 'valid')
+                    <p style="color:#198754;font-weight:bold;">Pembayaran reservasi sudah diverifikasi.</p>
+                @elseif($rPayment->status === 'ditolak')
+                    <p style="color:#dc3545;font-weight:bold;">Pembayaran ditolak: {{ $rPayment->rejection_reason }}</p>
+                @endif
+            </div>
+        @endforeach
+
+        <hr style="margin: 28px 0; border: 0; border-top: 1px solid #e1e4ea;">
+    @endif
+
+    @if($orders->isEmpty() && (!isset($reservationPayments) || $reservationPayments->isEmpty()))
 
         <div class="empty">
             <h3>Belum Ada Pembayaran</h3>

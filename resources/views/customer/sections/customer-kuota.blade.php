@@ -666,19 +666,26 @@
 
                         <div class="cq-detail-status">
 
-                            <span class="cq-status-icon"></span>
+                            <span class="cq-status-icon" id="cqStatusDot"></span>
 
-                            <span>
-                                Status ketersediaan belum diperiksa.
+                            <span id="cqAvailabilityStatusText">
+                                Memeriksa ketersediaan jadwal...
                             </span>
 
                         </div>
 
                         <p class="cq-detail-note">
-                            Silakan hubungi pihak Lowkey Decoration
-                            atau lanjutkan ke proses reservasi untuk
-                            mendapatkan konfirmasi ketersediaan tanggal.
+                            Kuota maksimal {{ $dailyQuota ?? 3 }} acara per hari. Anda dapat langsung melanjutkan ke formulir reservasi untuk tanggal yang masih tersedia.
                         </p>
+
+                        <div style="margin-top: 18px;">
+                            <a href="{{ route('customer.reservations.create', ['tanggal' => $tanggal, 'jenis_acara' => $jenisAcara, 'kota' => $kota]) }}"
+                               id="cqReserveBtn"
+                               class="lk-btn lk-btn-primary"
+                               style="width: 100%; justify-content: center;">
+                                Lanjutkan ke Reservasi →
+                            </a>
+                        </div>
 
                     </div>
 
@@ -722,6 +729,11 @@
         document.addEventListener('DOMContentLoaded', function () {
 
             const selectedDateInput = @json($tanggal);
+            const bookedCounts = @json($bookedCounts ?? []);
+            const dailyQuota = @json($dailyQuota ?? 3);
+            const reserveBaseUrl = @json(route('customer.reservations.create'));
+            const jenisAcara = @json($jenisAcara);
+            const kota = @json($kota);
 
             const initialDate = new Date(selectedDateInput + 'T00:00:00');
 
@@ -753,9 +765,19 @@
 
             const selectedDateElement = document.getElementById('cqSelectedDate');
             const selectedDayElement = document.getElementById('cqSelectedDay');
+            const statusTextElement = document.getElementById('cqAvailabilityStatusText');
+            const statusDotElement = document.getElementById('cqStatusDot');
+            const reserveBtn = document.getElementById('cqReserveBtn');
 
             const prevButton = document.getElementById('cqPrevMonth');
             const nextButton = document.getElementById('cqNextMonth');
+
+            function toIsoDate(date) {
+                const y = date.getFullYear();
+                const m = String(date.getMonth() + 1).padStart(2, '0');
+                const d = String(date.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
 
             function formatDate(date) {
                 return date.getDate() + ' ' +
@@ -769,6 +791,32 @@
 
                 selectedDayElement.textContent =
                     dayNames[selectedDate.getDay()];
+
+                const iso = toIsoDate(selectedDate);
+                const booked = Number(bookedCounts[iso] || 0);
+                const remaining = Math.max(0, dailyQuota - booked);
+
+                if (remaining === 0) {
+                    statusTextElement.textContent = `Kuota Penuh (${booked}/${dailyQuota} terisi). Silakan pilih tanggal lain.`;
+                    statusDotElement.style.background = '#c0392b';
+                    reserveBtn.style.pointerEvents = 'none';
+                    reserveBtn.style.opacity = '0.5';
+                    reserveBtn.textContent = 'Kuota Penuh pada Tanggal Ini';
+                } else {
+                    statusTextElement.textContent = booked > 0
+                        ? `Tersedia Terbatas (Sisa ${remaining} dari ${dailyQuota} slot)`
+                        : `Tersedia Penuh (${dailyQuota} slot kosong)`;
+                    statusDotElement.style.background = '#1f7a4c';
+                    reserveBtn.style.pointerEvents = 'auto';
+                    reserveBtn.style.opacity = '1';
+                    reserveBtn.textContent = 'Lanjutkan ke Reservasi →';
+                    const params = new URLSearchParams({
+                        tanggal: iso,
+                        jenis_acara: jenisAcara,
+                        kota: kota
+                    });
+                    reserveBtn.href = `${reserveBaseUrl}?${params.toString()}`;
+                }
             }
 
             function renderCalendar() {
@@ -840,9 +888,22 @@
 
                     } else {
 
+                        const iso = toIsoDate(date);
+                        const booked = Number(bookedCounts[iso] || 0);
+                        const remaining = Math.max(0, dailyQuota - booked);
+
                         const status = document.createElement('small');
 
-                        status.textContent = 'Belum diperiksa';
+                        if (remaining === 0) {
+                            status.textContent = 'Penuh';
+                            status.style.color = '#a32828';
+                        } else if (booked > 0) {
+                            status.textContent = `Sisa ${remaining} slot`;
+                            status.style.color = '#946200';
+                        } else {
+                            status.textContent = 'Tersedia';
+                            status.style.color = '#1f7a4c';
+                        }
 
                         button.appendChild(status);
 

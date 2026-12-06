@@ -1,5 +1,6 @@
 import "./bootstrap";
 import "../css/cust.css";
+import "../css/cust-pages.css";
 import "../css/auth.css";
 import "../css/admin.css";
 import "../css/keuangan.css";

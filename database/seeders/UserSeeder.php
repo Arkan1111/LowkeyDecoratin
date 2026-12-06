@@ -10,28 +10,31 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Akun Customer
-        User::create([
-            'name' => 'Rizky', 
-            'email' => 'customer@lowkey.test',
-            'password' => Hash::make('password'),
-            'role' => 'customer',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'customer@lowkey.test'],
+            [
+                'name' => 'Rizky',
+                'password' => Hash::make('password'),
+                'role' => 'customer',
+            ]
+        );
 
-        // 2. Akun Admin
-        User::create([
-            'name' => 'Administrator',
-            'email' => 'admin@lowkey.test',
-            'password' => Hash::make('password'),
-            'role' => 'admin',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'admin@lowkey.test'],
+            [
+                'name' => 'Administrator',
+                'password' => Hash::make('password'),
+                'role' => 'admin',
+            ]
+        );
 
-        // 3. Akun Keuangan
-        User::create([
-            'name' => 'Staff Keuangan',
-            'email' => 'keuangan@lowkey.test',
-            'password' => Hash::make('password'),
-            'role' => 'keuangan',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'keuangan@lowkey.test'],
+            [
+                'name' => 'Staff Keuangan',
+                'password' => Hash::make('password'),
+                'role' => 'keuangan',
+            ]
+        );
     }
 }

@@ -4,6 +4,9 @@
 use App\Http\Controllers\Auth\CustomerLoginController;
 use App\Http\Controllers\Auth\CustomerRegisterController;
 use App\Http\Controllers\Auth\AdminLoginController;
+use App\Http\Controllers\Customer\CatalogController;
+use App\Http\Controllers\Customer\CustomerPaymentController;
+use App\Http\Controllers\Customer\ReservationController as CustomerReservationController;
 use App\Http\Controllers\CustomerQuotaController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\FinanceController;
@@ -31,6 +34,23 @@ Route::get('/cek-kuota', [
     CustomerQuotaController::class,
     'index'
 ])->name('customer.cek-kuota');
+
+
+// ==========================================
+// KATALOG PAKET & INSPIRATION BOARD (PUBLIK)
+// ==========================================
+
+Route::get('/paket', [CatalogController::class, 'packages'])
+    ->name('customer.packages');
+
+Route::get('/paket/{slug}', [CatalogController::class, 'showPackage'])
+    ->name('customer.packages.show');
+
+Route::get('/inspirasi', [CatalogController::class, 'inspirations'])
+    ->name('customer.inspirations');
+
+Route::get('/inspirasi/{slug}', [CatalogController::class, 'showInspiration'])
+    ->name('customer.inspirations.show');
 
 
 // ==========================================
@@ -122,8 +142,19 @@ Route::middleware(['auth', 'role:admin'])
         Route::patch('/paket/{package}/toggle-status', [\App\Http\Controllers\Admin\PackageController::class, 'toggleStatus'])
             ->name('packages.toggle-status');
 
+        Route::get('/kategori', [\App\Http\Controllers\Admin\CategoryController::class, 'index'])
+            ->name('categories');
+        Route::post('/kategori', [\App\Http\Controllers\Admin\CategoryController::class, 'store'])
+            ->name('categories.store');
+        Route::put('/kategori/{category}', [\App\Http\Controllers\Admin\CategoryController::class, 'update'])
+            ->name('categories.update');
+        Route::delete('/kategori/{category}', [\App\Http\Controllers\Admin\CategoryController::class, 'destroy'])
+            ->name('categories.destroy');
+
         Route::get('/reservasi', [\App\Http\Controllers\Admin\ReservationController::class, 'index'])
             ->name('reservations');
+        Route::get('/reservasi/laporan', [\App\Http\Controllers\Admin\ReservationController::class, 'export'])
+            ->name('reservations.export');
         Route::post('/reservasi', [\App\Http\Controllers\Admin\ReservationController::class, 'store'])
             ->name('reservations.store');
         Route::patch('/reservasi/{reservation}/status', [\App\Http\Controllers\Admin\ReservationController::class, 'updateStatus'])
@@ -186,6 +217,12 @@ Route::middleware(['auth', 'role:keuangan'])
         Route::put('/pembayaran/{order}/reject', [PaymentController::class, 'reject'])
             ->name('pembayaran.reject');
 
+        Route::put('/pembayaran/reservasi/{payment}/approve', [PaymentController::class, 'approveReservationPayment'])
+            ->name('pembayaran.reservation.approve');
+
+        Route::put('/pembayaran/reservasi/{payment}/reject', [PaymentController::class, 'rejectReservationPayment'])
+            ->name('pembayaran.reservation.reject');
+
         Route::get('/petty-cash', [PettyCashController::class, 'index'])
             ->name('petty-cash');
 
@@ -202,7 +239,38 @@ Route::middleware(['auth', 'role:keuangan'])
 
 
 // ==========================================
-// CUSTOMER
+// RESERVASI & PEMBAYARAN CUSTOMER
+// ==========================================
+
+Route::middleware(['auth', 'role:customer'])
+    ->group(function () {
+
+        Route::get('/reservasi', [CustomerReservationController::class, 'create'])
+            ->name('customer.reservations.create');
+
+        Route::post('/reservasi', [CustomerReservationController::class, 'store'])
+            ->name('customer.reservations.store');
+
+        Route::get('/cek-status-pembayaran', [CustomerReservationController::class, 'index'])
+            ->name('customer.reservations.index');
+
+        Route::get('/reservasi/riwayat', [CustomerReservationController::class, 'index'])
+            ->name('customer.reservations.history');
+
+        Route::get('/reservasi/{reservation}', [CustomerReservationController::class, 'show'])
+            ->name('customer.reservations.show');
+
+        Route::patch('/reservasi/{reservation}/batal', [CustomerReservationController::class, 'cancel'])
+            ->name('customer.reservations.cancel');
+
+        Route::post('/reservasi/{reservation}/pembayaran', [CustomerPaymentController::class, 'store'])
+            ->name('customer.reservations.payments.store');
+
+    });
+
+
+// ==========================================
+// CUSTOMER (CHECKOUT PRODUK LEGACY)
 // ==========================================
 
 Route::middleware(['auth', 'role:customer'])

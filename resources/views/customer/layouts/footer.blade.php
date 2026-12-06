@@ -4,7 +4,7 @@
 
         <div class="cd-footer-brand">
 
-            <h3>Loki Decoration</h3>
+            <h3>Lowkey Decoration</h3>
             <span>WEDDING ORGANIZER</span>
 
             <p>
@@ -25,10 +25,10 @@
 
         <div>
             <h4>Eksplorasi</h4>
-            <a href="#paket">Katalog Paket</a>
-            <a href="#portfolio">Portofolio</a>
-            <a href="#gallery">Dokumentasi</a>
-            <a href="#testimoni">Ulasan Pelanggan</a>
+            <a href="{{ route('customer.packages') }}">Katalog Paket</a>
+            <a href="{{ route('customer.inspirations') }}">Inspiration Board</a>
+            <a href="{{ route('customer.cek-kuota') }}">Cek Jadwal & Kuota</a>
+            <a href="{{ route('customer.reservations.index') }}">Riwayat Reservasi</a>
         </div>
 
         <div>

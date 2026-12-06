@@ -10,7 +10,10 @@
         <h1>Mengelola Data Reservasi</h1>
         <p class="admin-page-subtitle">Pantau permintaan pelanggan, periksa detail acara, dan kelola status reservasi.</p>
     </div>
-    <button type="button" class="admin-primary-button" onclick="openManualReservationModal()">＋ Reservasi Manual</button>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="{{ route('admin.reservations.export', request()->only(['status', 'search'])) }}" class="admin-secondary-button" style="text-decoration: none; display: inline-flex; align-items: center;">↓ Laporan CSV</a>
+        <button type="button" class="admin-primary-button" onclick="openManualReservationModal()">＋ Reservasi Manual</button>
+    </div>
 </section>
 
 {{-- NOTIFIKASI SUKSES / ERROR --}}

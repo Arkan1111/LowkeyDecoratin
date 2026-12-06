@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Package;
+use App\Models\PackageImage;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class PackageController extends Controller
@@ -61,6 +63,7 @@ class PackageController extends Controller
             'description' => ['nullable', 'string'],
             'features' => ['nullable', 'string'], // dipisahkan baris baru
             'is_active' => ['required', 'boolean'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
 
         // Buat slug otomatis yang unik
@@ -80,7 +83,7 @@ class PackageController extends Controller
             ));
         }
 
-        Package::create([
+        $package = Package::create([
             'category_id' => $validated['category_id'] ?? null,
             'type' => $validated['type'],
             'name' => $validated['name'],
@@ -92,6 +95,15 @@ class PackageController extends Controller
             'features' => $featuresArray,
             'is_active' => $validated['is_active'],
         ]);
+
+        if ($request->hasFile('image')) {
+            $imagePath = $request->file('image')->store('packages', 'public');
+            PackageImage::create([
+                'package_id' => $package->id,
+                'image_path' => $imagePath,
+                'is_primary' => true,
+            ]);
+        }
 
         $label = $validated['type'] === 'package' ? 'Paket dekorasi' : 'Add-on layanan';
         return redirect()->route('admin.packages')
@@ -113,6 +125,7 @@ class PackageController extends Controller
             'description' => ['nullable', 'string'],
             'features' => ['nullable', 'string'],
             'is_active' => ['required', 'boolean'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
 
         // Perbarui slug jika nama berubah
@@ -146,6 +159,24 @@ class PackageController extends Controller
             'is_active' => $validated['is_active'],
         ]);
 
+        if ($request->hasFile('image')) {
+            $oldPrimary = $package->images()->where('is_primary', true)->first();
+            if ($oldPrimary) {
+                if (Storage::disk('public')->exists($oldPrimary->image_path)) {
+                    Storage::disk('public')->delete($oldPrimary->image_path);
+                }
+                $oldPrimary->update([
+                    'image_path' => $request->file('image')->store('packages', 'public'),
+                ]);
+            } else {
+                PackageImage::create([
+                    'package_id' => $package->id,
+                    'image_path' => $request->file('image')->store('packages', 'public'),
+                    'is_primary' => true,
+                ]);
+            }
+        }
+
         return redirect()->route('admin.packages')
             ->with('success', "Perubahan data '{$package->name}' berhasil disimpan!");
     }
@@ -158,6 +189,12 @@ class PackageController extends Controller
         if ($package->reservationDetails()->exists()) {
             return redirect()->route('admin.packages')
                 ->with('error', "Paket '{$package->name}' tidak dapat dihapus karena sudah memiliki riwayat pemesanan. Cukup nonaktifkan statusnya.");
+        }
+
+        foreach ($package->images as $img) {
+            if (Storage::disk('public')->exists($img->image_path)) {
+                Storage::disk('public')->delete($img->image_path);
+            }
         }
 
         $name = $package->name;

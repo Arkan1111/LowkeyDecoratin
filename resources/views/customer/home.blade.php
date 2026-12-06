@@ -20,6 +20,18 @@
 
     <main class="cd-page">
 
+        @if (session('success'))
+            <div class="lk-alert lk-alert-success" style="max-width: 1320px; margin: 16px auto 0; width: calc(100% - 40px);" role="alert">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="lk-alert lk-alert-error" style="max-width: 1320px; margin: 16px auto 0; width: calc(100% - 40px);" role="alert">
+                {{ session('error') }}
+            </div>
+        @endif
+
         {{-- 1. HERO --}}
         @include('customer.sections.hero')
 

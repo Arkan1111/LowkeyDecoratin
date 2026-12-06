@@ -142,4 +142,67 @@ class ReservationController extends Controller
         return redirect()->route('admin.reservations')
             ->with('success', "Reservasi #{$code} berhasil dihapus dari sistem.");
     }
+
+    /**
+     * Mengekspor laporan reservasi dalam format CSV sesuai filter aktif.
+     */
+    public function export(Request $request)
+    {
+        $query = Reservation::with(['user', 'details.package', 'payments'])->latest();
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('reservation_code', 'like', "%{$search}%")
+                    ->orWhere('venue_name', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($u) use ($search) {
+                        $u->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        $reservations = $query->get();
+        $filename = 'laporan-reservasi-' . date('Y-m-d') . '.csv';
+
+        return response()->streamDownload(function () use ($reservations) {
+            $handle = fopen('php://output', 'w');
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, [
+                'Kode Reservasi',
+                'Nama Pelanggan',
+                'Email',
+                'Paket & Layanan',
+                'Tanggal Acara',
+                'Venue',
+                'Total Tagihan',
+                'Terbayar Valid',
+                'Status',
+            ]);
+
+            foreach ($reservations as $res) {
+                $items = $res->details->map(fn ($d) => $d->package->name ?? 'Paket')->implode(', ');
+                $paid = (float) $res->payments->where('status', 'valid')->sum('amount');
+                fputcsv($handle, [
+                    $res->reservation_code,
+                    $res->user->name ?? '-',
+                    $res->user->email ?? '-',
+                    $items ?: '-',
+                    $res->event_date->format('Y-m-d'),
+                    $res->venue_name ?? $res->venue_address,
+                    (float) $res->total_amount,
+                    $paid,
+                    $res->status,
+                ]);
+            }
+
+            fclose($handle);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
 }
