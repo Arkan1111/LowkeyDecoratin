@@ -3,10 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\FinancialTransaction;
 use App\Models\Inspiration;
 use App\Models\Package;
 use App\Models\Payment;
-use App\Models\PettyCashTransaction;
 use App\Models\Reservation;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -145,9 +145,9 @@ class AdminAndKeuanganIntegrationTest extends TestCase
 
         $rejectedPayment = $reservation->payments()->firstOrFail();
 
-        $this->actingAs($keuangan)->put(route('keuangan.pembayaran.reservation.reject', $rejectedPayment), [
+        $this->actingAs($keuangan)->patch(route('keuangan.pembayaran.reject', $rejectedPayment), [
             'rejection_reason' => 'Foto bukti transfer buram.',
-        ])->assertSessionHas('success');
+        ])->assertRedirect(route('keuangan.pembayaran.show', $rejectedPayment));
 
         $this->assertEquals('ditolak', $rejectedPayment->fresh()->status);
 
@@ -164,17 +164,13 @@ class AdminAndKeuanganIntegrationTest extends TestCase
             ->where('status', 'menunggu_verifikasi')
             ->firstOrFail();
 
-        $this->actingAs($keuangan)->put(route('keuangan.pembayaran.reservation.approve', $dpPayment))
-            ->assertSessionHas('success');
+        $this->actingAs($keuangan)->patch(route('keuangan.pembayaran.verify', $dpPayment))
+            ->assertRedirect(route('keuangan.pembayaran.show', $dpPayment));
 
         $this->assertEquals('valid', $dpPayment->fresh()->status);
         $this->assertEquals('dp_dibayar', $reservation->fresh()->status);
         $this->assertDatabaseHas('financial_transactions', [
             'payment_id' => $dpPayment->id,
-            'type' => 'pemasukan',
-            'amount' => 400000,
-        ]);
-        $this->assertDatabaseHas('transactions', [
             'type' => 'pemasukan',
             'amount' => 400000,
         ]);
@@ -192,7 +188,7 @@ class AdminAndKeuanganIntegrationTest extends TestCase
             ->where('status', 'menunggu_verifikasi')
             ->firstOrFail();
 
-        $this->actingAs($keuangan)->put(route('keuangan.pembayaran.reservation.approve', $finalPayment));
+        $this->actingAs($keuangan)->patch(route('keuangan.pembayaran.verify', $finalPayment));
 
         $this->assertEquals('lunas', $reservation->fresh()->status);
 
@@ -205,27 +201,44 @@ class AdminAndKeuanganIntegrationTest extends TestCase
         ]);
         $this->assertEquals('selesai', $reservation->fresh()->status);
 
-        // 7. Keuangan dashboard, laporan, & petty cash
+        // 7. Keuangan dashboard, laporan (+ export), & kas kecil
         $this->actingAs($keuangan)->get(route('keuangan.dashboard'))
             ->assertOk()
             ->assertSee('800.000');
 
-        $this->actingAs($keuangan)->get(route('keuangan.laporan'))->assertOk();
+        $this->actingAs($keuangan)->get(route('keuangan.pembayaran.index'))
+            ->assertOk()
+            ->assertSee($reservation->reservation_code);
 
-        $this->actingAs($keuangan)->post(route('keuangan.petty-cash.store'), [
+        $this->actingAs($keuangan)->get(route('keuangan.laporan.index'))->assertOk();
+        $this->actingAs($keuangan)->get(route('keuangan.laporan.export'))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/vnd.ms-excel; charset=UTF-8');
+
+        $this->actingAs($keuangan)->post(route('keuangan.kas-kecil.store'), [
+            'type' => 'pemasukan',
+            'category' => 'Modal Kas Kecil',
+            'description' => 'Pengisian awal kas kecil',
+            'amount' => 500000,
+            'transaction_date' => now()->toDateString(),
+        ])->assertRedirect(route('keuangan.kas-kecil.index', ['month' => now()->format('Y-m')]));
+
+        $this->actingAs($keuangan)->post(route('keuangan.kas-kecil.store'), [
             'type' => 'pengeluaran',
             'category' => 'Bunga',
             'description' => 'Pembelian bunga segar',
             'amount' => 150000,
             'transaction_date' => now()->toDateString(),
-        ])->assertRedirect(route('keuangan.petty-cash'));
+        ])->assertRedirect(route('keuangan.kas-kecil.index', ['month' => now()->format('Y-m')]));
 
-        $this->assertDatabaseHas('petty_cash_transactions', [
+        $this->assertDatabaseHas('financial_transactions', [
             'description' => 'Pembelian bunga segar',
+            'type' => 'pengeluaran',
             'amount' => 150000,
         ]);
 
-        $pc = PettyCashTransaction::firstOrFail();
-        $this->actingAs($keuangan)->get(route('keuangan.petty-cash'))->assertOk()->assertSee($pc->description);
+        $this->actingAs($keuangan)->get(route('keuangan.kas-kecil.index'))
+            ->assertOk()
+            ->assertSee('Pembelian bunga segar');
     }
 }

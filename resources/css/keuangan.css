@@ -257,3 +257,116 @@
     .finance-search { padding-inline: 10px; }
     .finance-search input::placeholder { color: transparent; }
 }
+
+
+/* =====================================================
+   FILTER PERIODE DASHBOARD
+   Fix ukuran SVG kalender dan tampilan input bulan
+===================================================== */
+.finance-period-form {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin: 0;
+}
+
+.finance-period-label {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 13px;
+
+    border: 1px solid var(--fin-border);
+    border-radius: 10px;
+    background: #fff;
+    color: #6c5b49;
+
+    cursor: pointer;
+}
+
+/* SVG kalender harus diberi ukuran eksplisit.
+   Tanpa aturan ini, SVG dapat memakai ukuran default browser. */
+.finance-period-label > svg {
+    display: block;
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+
+    fill: none !important;
+    stroke: var(--fin-gold-dark);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+}
+
+.finance-period-label input[type="month"] {
+    display: block;
+    width: 145px;
+    min-width: 0;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+
+    appearance: none;
+    -webkit-appearance: none;
+
+    border: 0;
+    outline: 0;
+    box-shadow: none;
+    border-radius: 0;
+
+    background: transparent !important;
+    color: #6c5b49;
+    color-scheme: light;
+
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    line-height: 1.2;
+
+    cursor: pointer;
+}
+
+/* Menjaga teks bulan/tahun agar tidak berubah menjadi kotak gelap */
+.finance-period-label input[type="month"]::-webkit-datetime-edit {
+    padding: 0;
+    color: #6c5b49;
+}
+
+.finance-period-label input[type="month"]::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+}
+
+.finance-period-label input[type="month"]::-webkit-calendar-picker-indicator {
+    display: block;
+    width: 15px;
+    height: 15px;
+    margin: 0 0 0 7px;
+    padding: 0;
+
+    opacity: .75;
+    cursor: pointer;
+    background-color: transparent;
+}
+
+.finance-period-label:focus-within {
+    border-color: var(--fin-gold);
+    box-shadow: 0 0 0 3px rgba(184, 148, 95, .12);
+}
+
+@media (max-width: 720px) {
+    .finance-period-form {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .finance-period-label {
+        min-height: 38px;
+    }
+
+    .finance-period-label input[type="month"] {
+        width: 135px;
+        height: 36px;
+    }
+}

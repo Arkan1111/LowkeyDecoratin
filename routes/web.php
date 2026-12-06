@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\Auth\CustomerLoginController;
@@ -9,9 +8,11 @@ use App\Http\Controllers\Customer\CustomerPaymentController;
 use App\Http\Controllers\Customer\ReservationController as CustomerReservationController;
 use App\Http\Controllers\CustomerQuotaController;
 use App\Http\Controllers\CustomerController;
-use App\Http\Controllers\FinanceController;
-use App\Http\Controllers\PaymentController;
-use App\Http\Controllers\PettyCashController;
+use App\Http\Controllers\Keuangan\DashboardController as KeuanganDashboardController;
+use App\Http\Controllers\Keuangan\FinancialReportController;
+use App\Http\Controllers\Keuangan\PaymentController as KeuanganPaymentController;
+use App\Http\Controllers\Keuangan\PettyCashController as KeuanganPettyCashController;
+use App\Http\Controllers\PaymentController as LegacyPaymentController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -27,7 +28,6 @@ Route::get('/', function () {
 
 // ==========================================
 // CEK KUOTA CUSTOMER
-// Bisa diakses sebelum maupun sesudah login
 // ==========================================
 
 Route::get('/cek-kuota', [
@@ -55,7 +55,6 @@ Route::get('/inspirasi/{slug}', [CatalogController::class, 'showInspiration'])
 
 // ==========================================
 // ROUTE GUEST
-// HANYA UNTUK PENGGUNA BELUM LOGIN
 // ==========================================
 
 Route::middleware('guest')->group(function () {
@@ -70,7 +69,7 @@ Route::middleware('guest')->group(function () {
         CustomerLoginController::class,
         'store'
     ])->middleware('throttle:5,1')
-      ->name('customer.login.store');
+        ->name('customer.login.store');
 
     // REGISTER CUSTOMER
     Route::get('/register', [
@@ -82,7 +81,7 @@ Route::middleware('guest')->group(function () {
         CustomerRegisterController::class,
         'store'
     ])->middleware('throttle:5,1')
-      ->name('register.store');
+        ->name('register.store');
 
 
     // LOGIN ADMIN & KEUANGAN
@@ -95,8 +94,7 @@ Route::middleware('guest')->group(function () {
         AdminLoginController::class,
         'store'
     ])->middleware('throttle:5,1')
-      ->name('admin.login.store');
-
+        ->name('admin.login.store');
 });
 
 // ==========================================
@@ -115,7 +113,6 @@ Route::post('/logout', function (Request $request) {
         'status',
         'Anda telah berhasil keluar.'
     );
-
 })->middleware('auth')->name('logout');
 
 
@@ -128,67 +125,146 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.')
     ->group(function () {
 
-        Route::get('/dashboard', [\App\Http\Controllers\Admin\AdminDashboardController::class, 'index'])
-            ->name('dashboard');
+        // DASHBOARD
+        Route::get('/dashboard', [
+            \App\Http\Controllers\Admin\AdminDashboardController::class,
+            'index'
+        ])->name('dashboard');
 
-        Route::get('/paket', [\App\Http\Controllers\Admin\PackageController::class, 'index'])
-            ->name('packages');
-        Route::post('/paket', [\App\Http\Controllers\Admin\PackageController::class, 'store'])
-            ->name('packages.store');
-        Route::put('/paket/{package}', [\App\Http\Controllers\Admin\PackageController::class, 'update'])
-            ->name('packages.update');
-        Route::delete('/paket/{package}', [\App\Http\Controllers\Admin\PackageController::class, 'destroy'])
-            ->name('packages.destroy');
-        Route::patch('/paket/{package}/toggle-status', [\App\Http\Controllers\Admin\PackageController::class, 'toggleStatus'])
-            ->name('packages.toggle-status');
 
-        Route::get('/kategori', [\App\Http\Controllers\Admin\CategoryController::class, 'index'])
-            ->name('categories');
-        Route::post('/kategori', [\App\Http\Controllers\Admin\CategoryController::class, 'store'])
-            ->name('categories.store');
-        Route::put('/kategori/{category}', [\App\Http\Controllers\Admin\CategoryController::class, 'update'])
-            ->name('categories.update');
-        Route::delete('/kategori/{category}', [\App\Http\Controllers\Admin\CategoryController::class, 'destroy'])
-            ->name('categories.destroy');
+        // MENGELOLA DATA KATEGORI
+        Route::get('/kategori', [
+            \App\Http\Controllers\Admin\CategoryController::class,
+            'index'
+        ])->name('categories');
 
-        Route::get('/reservasi', [\App\Http\Controllers\Admin\ReservationController::class, 'index'])
-            ->name('reservations');
-        Route::get('/reservasi/laporan', [\App\Http\Controllers\Admin\ReservationController::class, 'export'])
-            ->name('reservations.export');
-        Route::post('/reservasi', [\App\Http\Controllers\Admin\ReservationController::class, 'store'])
-            ->name('reservations.store');
-        Route::patch('/reservasi/{reservation}/status', [\App\Http\Controllers\Admin\ReservationController::class, 'updateStatus'])
-            ->name('reservations.update-status');
-        Route::delete('/reservasi/{reservation}', [\App\Http\Controllers\Admin\ReservationController::class, 'destroy'])
-            ->name('reservations.destroy');
+        Route::post('/kategori', [
+            \App\Http\Controllers\Admin\CategoryController::class,
+            'store'
+        ])->name('categories.store');
 
-        Route::get('/portofolio', [\App\Http\Controllers\Admin\PortfolioController::class, 'index'])
-            ->name('portfolio');
-        Route::post('/portofolio', [\App\Http\Controllers\Admin\PortfolioController::class, 'store'])
-            ->name('portfolio.store');
-        Route::put('/portofolio/{inspiration}', [\App\Http\Controllers\Admin\PortfolioController::class, 'update'])
-            ->name('portfolio.update');
-        Route::delete('/portofolio/{inspiration}', [\App\Http\Controllers\Admin\PortfolioController::class, 'destroy'])
-            ->name('portfolio.destroy');
-        Route::patch('/portofolio/{inspiration}/toggle-featured', [\App\Http\Controllers\Admin\PortfolioController::class, 'toggleFeatured'])
-            ->name('portfolio.toggle-featured');
+        Route::put('/kategori/{category}', [
+            \App\Http\Controllers\Admin\CategoryController::class,
+            'update'
+        ])->name('categories.update');
 
-        Route::get('/pengguna', [\App\Http\Controllers\Admin\UserController::class, 'index'])
-            ->name('users');
-        Route::post('/pengguna', [\App\Http\Controllers\Admin\UserController::class, 'store'])
-            ->name('users.store');
-        Route::put('/pengguna/{user}', [\App\Http\Controllers\Admin\UserController::class, 'update'])
-            ->name('users.update');
-        Route::delete('/pengguna/{user}', [\App\Http\Controllers\Admin\UserController::class, 'destroy'])
-            ->name('users.destroy');
-        Route::patch('/pengguna/{user}/toggle-status', [\App\Http\Controllers\Admin\UserController::class, 'toggleStatus'])
-            ->name('users.toggle-status');
+        Route::delete('/kategori/{category}', [
+            \App\Http\Controllers\Admin\CategoryController::class,
+            'destroy'
+        ])->name('categories.destroy');
 
+
+        // MENGELOLA DATA PAKET & ADD-ON
+        Route::get('/paket', [
+            \App\Http\Controllers\Admin\PackageController::class,
+            'index'
+        ])->name('packages');
+
+        Route::post('/paket', [
+            \App\Http\Controllers\Admin\PackageController::class,
+            'store'
+        ])->name('packages.store');
+
+        Route::put('/paket/{package}', [
+            \App\Http\Controllers\Admin\PackageController::class,
+            'update'
+        ])->name('packages.update');
+
+        Route::delete('/paket/{package}', [
+            \App\Http\Controllers\Admin\PackageController::class,
+            'destroy'
+        ])->name('packages.destroy');
+
+        Route::patch('/paket/{package}/toggle-status', [
+            \App\Http\Controllers\Admin\PackageController::class,
+            'toggleStatus'
+        ])->name('packages.toggle-status');
+
+
+        // MENGELOLA DATA RESERVASI
+        Route::get('/reservasi', [
+            \App\Http\Controllers\Admin\ReservationController::class,
+            'index'
+        ])->name('reservations');
+
+        Route::get('/reservasi/laporan', [
+            \App\Http\Controllers\Admin\ReservationController::class,
+            'export'
+        ])->name('reservations.export');
+
+        Route::post('/reservasi', [
+            \App\Http\Controllers\Admin\ReservationController::class,
+            'store'
+        ])->name('reservations.store');
+
+        Route::patch('/reservasi/{reservation}/status', [
+            \App\Http\Controllers\Admin\ReservationController::class,
+            'updateStatus'
+        ])->name('reservations.update-status');
+
+        Route::delete('/reservasi/{reservation}', [
+            \App\Http\Controllers\Admin\ReservationController::class,
+            'destroy'
+        ])->name('reservations.destroy');
+
+
+        // MENGELOLA KONTEN & PORTOFOLIO
+        Route::get('/portofolio', [
+            \App\Http\Controllers\Admin\PortfolioController::class,
+            'index'
+        ])->name('portfolio');
+
+        Route::post('/portofolio', [
+            \App\Http\Controllers\Admin\PortfolioController::class,
+            'store'
+        ])->name('portfolio.store');
+
+        Route::put('/portofolio/{inspiration}', [
+            \App\Http\Controllers\Admin\PortfolioController::class,
+            'update'
+        ])->name('portfolio.update');
+
+        Route::delete('/portofolio/{inspiration}', [
+            \App\Http\Controllers\Admin\PortfolioController::class,
+            'destroy'
+        ])->name('portfolio.destroy');
+
+        Route::patch('/portofolio/{inspiration}/toggle-featured', [
+            \App\Http\Controllers\Admin\PortfolioController::class,
+            'toggleFeatured'
+        ])->name('portfolio.toggle-featured');
+
+
+        // MENGELOLA DATA PENGGUNA
+        Route::get('/pengguna', [
+            \App\Http\Controllers\Admin\UserController::class,
+            'index'
+        ])->name('users');
+
+        Route::post('/pengguna', [
+            \App\Http\Controllers\Admin\UserController::class,
+            'store'
+        ])->name('users.store');
+
+        Route::put('/pengguna/{user}', [
+            \App\Http\Controllers\Admin\UserController::class,
+            'update'
+        ])->name('users.update');
+
+        Route::delete('/pengguna/{user}', [
+            \App\Http\Controllers\Admin\UserController::class,
+            'destroy'
+        ])->name('users.destroy');
+
+        Route::patch('/pengguna/{user}/toggle-status', [
+            \App\Http\Controllers\Admin\UserController::class,
+            'toggleStatus'
+        ])->name('users.toggle-status');
     });
 
 
 // ==========================================
-// DASHBOARD KEUANGAN
+// DASHBOARD DAN MANAJEMEN KEUANGAN
 // ==========================================
 
 Route::middleware(['auth', 'role:keuangan'])
@@ -196,45 +272,66 @@ Route::middleware(['auth', 'role:keuangan'])
     ->name('keuangan.')
     ->group(function () {
 
-        Route::get('/dashboard', [FinanceController::class, 'index'])
-            ->name('dashboard');
+        // DASHBOARD KEUANGAN
+        Route::get('/dashboard', [
+            KeuanganDashboardController::class,
+            'index'
+        ])->name('dashboard');
 
-        Route::get('/laporan', [FinanceController::class, 'report'])
-            ->name('laporan');
 
-        Route::post('/transactions', [FinanceController::class, 'store'])
-            ->name('transactions.store');
+        // ==================================
+        // MENGELOLA PEMBAYARAN
+        // ==================================
 
-        Route::delete('/transactions/{transaction}', [FinanceController::class, 'destroy'])
-            ->name('transactions.destroy');
+        // DAFTAR PEMBAYARAN
+        Route::get('/pembayaran', [
+            KeuanganPaymentController::class,
+            'index'
+        ])->name('pembayaran.index');
 
-        Route::get('/pembayaran', [PaymentController::class, 'index'])
-            ->name('pembayaran');
+        // DETAIL PEMBAYARAN
+        Route::get('/pembayaran/{payment}', [
+            KeuanganPaymentController::class,
+            'show'
+        ])->whereNumber('payment')
+            ->name('pembayaran.show');
 
-        Route::put('/pembayaran/{order}/approve', [PaymentController::class, 'approve'])
-            ->name('pembayaran.approve');
+        // VERIFIKASI PEMBAYARAN
+        Route::patch('/pembayaran/{payment}/verifikasi', [
+            KeuanganPaymentController::class,
+            'verify'
+        ])->whereNumber('payment')
+            ->name('pembayaran.verify');
 
-        Route::put('/pembayaran/{order}/reject', [PaymentController::class, 'reject'])
+        // TOLAK PEMBAYARAN
+        Route::patch('/pembayaran/{payment}/tolak', [
+            KeuanganPaymentController::class,
+            'reject'
+        ])->whereNumber('payment')
             ->name('pembayaran.reject');
 
-        Route::put('/pembayaran/reservasi/{payment}/approve', [PaymentController::class, 'approveReservationPayment'])
-            ->name('pembayaran.reservation.approve');
+        // MENCATAT KAS KECIL
+        Route::get('/kas-kecil', [
+            KeuanganPettyCashController::class,
+            'index'
+        ])->name('kas-kecil.index');
 
-        Route::put('/pembayaran/reservasi/{payment}/reject', [PaymentController::class, 'rejectReservationPayment'])
-            ->name('pembayaran.reservation.reject');
+        Route::post('/kas-kecil', [
+            KeuanganPettyCashController::class,
+            'store'
+        ])->name('kas-kecil.store');
 
-        Route::get('/petty-cash', [PettyCashController::class, 'index'])
-            ->name('petty-cash');
+        // MELIHAT LAPORAN KEUANGAN
+        Route::get('/laporan', [
+            FinancialReportController::class,
+            'index'
+        ])->name('laporan.index');
 
-        Route::post('/petty-cash', [PettyCashController::class, 'store'])
-            ->name('petty-cash.store');
-
-        Route::put('/petty-cash/{pettyCash}', [PettyCashController::class, 'update'])
-            ->name('petty-cash.update');
-
-        Route::delete('/petty-cash/{pettyCash}', [PettyCashController::class, 'destroy'])
-            ->name('petty-cash.destroy');
-
+        // EXPORT LAPORAN EXCEL
+        Route::get('/laporan/export', [
+            FinancialReportController::class,
+            'export'
+        ])->name('laporan.export');
     });
 
 
@@ -287,7 +384,6 @@ Route::middleware(['auth', 'role:customer'])
         Route::get('/orders', [CustomerController::class, 'orders'])
             ->name('orders');
 
-        Route::post('/orders/{order}/payment', [PaymentController::class, 'submit'])
+        Route::post('/orders/{order}/payment', [LegacyPaymentController::class, 'submit'])
             ->name('payment.submit');
-
     });
