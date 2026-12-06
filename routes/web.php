@@ -1,14 +1,13 @@
-
 <?php
 
 use App\Http\Controllers\Auth\CustomerLoginController;
 use App\Http\Controllers\Auth\CustomerRegisterController;
 use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\CustomerQuotaController;
+use App\Http\Controllers\Keuangan\DashboardController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-
 
 // ==========================================
 // BERANDA PUBLIK (LANDING PAGE CUSTOMER)
@@ -21,7 +20,6 @@ Route::get('/', function () {
 
 // ==========================================
 // CEK KUOTA CUSTOMER
-// Bisa diakses sebelum maupun sesudah login
 // ==========================================
 
 Route::get('/cek-kuota', [
@@ -32,7 +30,6 @@ Route::get('/cek-kuota', [
 
 // ==========================================
 // ROUTE GUEST
-// HANYA UNTUK PENGGUNA BELUM LOGIN
 // ==========================================
 
 Route::middleware('guest')->group(function () {
@@ -47,7 +44,7 @@ Route::middleware('guest')->group(function () {
         CustomerLoginController::class,
         'store'
     ])->middleware('throttle:5,1')
-      ->name('customer.login.store');
+        ->name('customer.login.store');
 
 
     // REGISTER CUSTOMER
@@ -60,7 +57,7 @@ Route::middleware('guest')->group(function () {
         CustomerRegisterController::class,
         'store'
     ])->middleware('throttle:5,1')
-      ->name('register.store');
+        ->name('register.store');
 
 
     // LOGIN ADMIN & KEUANGAN
@@ -73,8 +70,7 @@ Route::middleware('guest')->group(function () {
         AdminLoginController::class,
         'store'
     ])->middleware('throttle:5,1')
-      ->name('admin.login.store');
-
+        ->name('admin.login.store');
 });
 
 
@@ -94,7 +90,6 @@ Route::post('/logout', function (Request $request) {
         'status',
         'Anda telah berhasil keluar.'
     );
-
 })->middleware('auth')->name('logout');
 
 
@@ -107,51 +102,114 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.')
     ->group(function () {
 
-        Route::get('/dashboard', [\App\Http\Controllers\Admin\AdminDashboardController::class, 'index'])
-            ->name('dashboard');
+        // DASHBOARD
+        Route::get('/dashboard', [
+            \App\Http\Controllers\Admin\AdminDashboardController::class,
+            'index'
+        ])->name('dashboard');
 
-        Route::get('/paket', [\App\Http\Controllers\Admin\PackageController::class, 'index'])
-            ->name('packages');
-        Route::post('/paket', [\App\Http\Controllers\Admin\PackageController::class, 'store'])
-            ->name('packages.store');
-        Route::put('/paket/{package}', [\App\Http\Controllers\Admin\PackageController::class, 'update'])
-            ->name('packages.update');
-        Route::delete('/paket/{package}', [\App\Http\Controllers\Admin\PackageController::class, 'destroy'])
-            ->name('packages.destroy');
-        Route::patch('/paket/{package}/toggle-status', [\App\Http\Controllers\Admin\PackageController::class, 'toggleStatus'])
-            ->name('packages.toggle-status');
 
-        Route::get('/reservasi', [\App\Http\Controllers\Admin\ReservationController::class, 'index'])
-            ->name('reservations');
-        Route::post('/reservasi', [\App\Http\Controllers\Admin\ReservationController::class, 'store'])
-            ->name('reservations.store');
-        Route::patch('/reservasi/{reservation}/status', [\App\Http\Controllers\Admin\ReservationController::class, 'updateStatus'])
-            ->name('reservations.update-status');
-        Route::delete('/reservasi/{reservation}', [\App\Http\Controllers\Admin\ReservationController::class, 'destroy'])
-            ->name('reservations.destroy');
+        // MENGELOLA DATA PAKET & ADD-ON
+        Route::get('/paket', [
+            \App\Http\Controllers\Admin\PackageController::class,
+            'index'
+        ])->name('packages');
 
-        Route::get('/portofolio', [\App\Http\Controllers\Admin\PortfolioController::class, 'index'])
-            ->name('portfolio');
-        Route::post('/portofolio', [\App\Http\Controllers\Admin\PortfolioController::class, 'store'])
-            ->name('portfolio.store');
-        Route::put('/portofolio/{inspiration}', [\App\Http\Controllers\Admin\PortfolioController::class, 'update'])
-            ->name('portfolio.update');
-        Route::delete('/portofolio/{inspiration}', [\App\Http\Controllers\Admin\PortfolioController::class, 'destroy'])
-            ->name('portfolio.destroy');
-        Route::patch('/portofolio/{inspiration}/toggle-featured', [\App\Http\Controllers\Admin\PortfolioController::class, 'toggleFeatured'])
-            ->name('portfolio.toggle-featured');
+        Route::post('/paket', [
+            \App\Http\Controllers\Admin\PackageController::class,
+            'store'
+        ])->name('packages.store');
 
-        Route::get('/pengguna', [\App\Http\Controllers\Admin\UserController::class, 'index'])
-            ->name('users');
-        Route::post('/pengguna', [\App\Http\Controllers\Admin\UserController::class, 'store'])
-            ->name('users.store');
-        Route::put('/pengguna/{user}', [\App\Http\Controllers\Admin\UserController::class, 'update'])
-            ->name('users.update');
-        Route::delete('/pengguna/{user}', [\App\Http\Controllers\Admin\UserController::class, 'destroy'])
-            ->name('users.destroy');
-        Route::patch('/pengguna/{user}/toggle-status', [\App\Http\Controllers\Admin\UserController::class, 'toggleStatus'])
-            ->name('users.toggle-status');
+        Route::put('/paket/{package}', [
+            \App\Http\Controllers\Admin\PackageController::class,
+            'update'
+        ])->name('packages.update');
 
+        Route::delete('/paket/{package}', [
+            \App\Http\Controllers\Admin\PackageController::class,
+            'destroy'
+        ])->name('packages.destroy');
+
+        Route::patch('/paket/{package}/toggle-status', [
+            \App\Http\Controllers\Admin\PackageController::class,
+            'toggleStatus'
+        ])->name('packages.toggle-status');
+
+
+        // MENGELOLA DATA RESERVASI
+        Route::get('/reservasi', [
+            \App\Http\Controllers\Admin\ReservationController::class,
+            'index'
+        ])->name('reservations');
+
+        Route::post('/reservasi', [
+            \App\Http\Controllers\Admin\ReservationController::class,
+            'store'
+        ])->name('reservations.store');
+
+        Route::patch('/reservasi/{reservation}/status', [
+            \App\Http\Controllers\Admin\ReservationController::class,
+            'updateStatus'
+        ])->name('reservations.update-status');
+
+        Route::delete('/reservasi/{reservation}', [
+            \App\Http\Controllers\Admin\ReservationController::class,
+            'destroy'
+        ])->name('reservations.destroy');
+
+
+        // MENGELOLA KONTEN & PORTOFOLIO
+        Route::get('/portofolio', [
+            \App\Http\Controllers\Admin\PortfolioController::class,
+            'index'
+        ])->name('portfolio');
+
+        Route::post('/portofolio', [
+            \App\Http\Controllers\Admin\PortfolioController::class,
+            'store'
+        ])->name('portfolio.store');
+
+        Route::put('/portofolio/{inspiration}', [
+            \App\Http\Controllers\Admin\PortfolioController::class,
+            'update'
+        ])->name('portfolio.update');
+
+        Route::delete('/portofolio/{inspiration}', [
+            \App\Http\Controllers\Admin\PortfolioController::class,
+            'destroy'
+        ])->name('portfolio.destroy');
+
+        Route::patch('/portofolio/{inspiration}/toggle-featured', [
+            \App\Http\Controllers\Admin\PortfolioController::class,
+            'toggleFeatured'
+        ])->name('portfolio.toggle-featured');
+
+
+        // MENGELOLA DATA PENGGUNA
+        Route::get('/pengguna', [
+            \App\Http\Controllers\Admin\UserController::class,
+            'index'
+        ])->name('users');
+
+        Route::post('/pengguna', [
+            \App\Http\Controllers\Admin\UserController::class,
+            'store'
+        ])->name('users.store');
+
+        Route::put('/pengguna/{user}', [
+            \App\Http\Controllers\Admin\UserController::class,
+            'update'
+        ])->name('users.update');
+
+        Route::delete('/pengguna/{user}', [
+            \App\Http\Controllers\Admin\UserController::class,
+            'destroy'
+        ])->name('users.destroy');
+
+        Route::patch('/pengguna/{user}/toggle-status', [
+            \App\Http\Controllers\Admin\UserController::class,
+            'toggleStatus'
+        ])->name('users.toggle-status');
     });
 
 
@@ -164,8 +222,9 @@ Route::middleware(['auth', 'role:keuangan'])
     ->name('keuangan.')
     ->group(function () {
 
-        Route::get('/dashboard', function () {
-            return view('keuangan.dashboard');
-        })->name('dashboard');
-
+        // DASHBOARD KEUANGAN
+        Route::get('/dashboard', [
+            DashboardController::class,
+            'index'
+        ])->name('dashboard');
     });

@@ -2,74 +2,34 @@
 
 @section('title', 'Dashboard Keuangan - Lowkey Decoration')
 
+@section('content')
 @php
-    // DATA CONTOH UNTUK PREVIEW FRONTEND — BELUM TERHUBUNG KE DATABASE
-    $stats = [
-        [
-            'label' => 'Pemasukan Bulan Ini',
-            'value' => 'Rp 38,5 Jt',
-            'note' => '+12% dari bulan lalu',
-            'tone' => 'gold',
-            'icon' => 'wallet',
-        ],
-        [
-            'label' => 'Menunggu Pembayaran',
-            'value' => 'Rp 8,75 Jt',
-            'note' => '3 transaksi perlu dicek',
-            'tone' => 'orange',
-            'icon' => 'clock',
-        ],
-        [
-            'label' => 'Pembayaran Lunas',
-            'value' => '25',
-            'note' => 'Transaksi bulan ini',
-            'tone' => 'green',
-            'icon' => 'check',
-        ],
-        [
-            'label' => 'Saldo Kas Kecil',
-            'value' => 'Rp 1,55 Jt',
-            'note' => 'Dana operasional tersedia',
-            'tone' => 'gold',
-            'icon' => 'cash',
-        ],
-    ];
-
-    $payments = [
-        ['invoice' => 'INV-026', 'customer' => 'Sarah Anindita', 'event' => 'Pernikahan', 'date' => '25 Nov 2026', 'amount' => 'Rp 12.500.000', 'status' => 'Lunas', 'status_class' => 'paid'],
-        ['invoice' => 'INV-025', 'customer' => 'Rizky Pratama', 'event' => 'Lamaran', 'date' => '28 Nov 2026', 'amount' => 'Rp 4.500.000', 'status' => 'DP Diterima', 'status_class' => 'partial'],
-        ['invoice' => 'INV-024', 'customer' => 'Nadia Putri', 'event' => 'Pernikahan', 'date' => '02 Des 2026', 'amount' => 'Rp 10.000.000', 'status' => 'Menunggu', 'status_class' => 'pending'],
-        ['invoice' => 'INV-023', 'customer' => 'Dimas Ardi', 'event' => 'Wedding Party', 'date' => '06 Des 2026', 'amount' => 'Rp 3.500.000', 'status' => 'Lunas', 'status_class' => 'paid'],
-    ];
-
-    $pettyCash = [
-        ['description' => 'Transport survei lokasi', 'category' => 'Transportasi', 'date' => '20 Nov 2026', 'amount' => 'Rp 150.000', 'initial' => 'T'],
-        ['description' => 'Pembelian kabel lampu', 'category' => 'Perlengkapan', 'date' => '19 Nov 2026', 'amount' => 'Rp 275.000', 'initial' => 'P'],
-        ['description' => 'Konsumsi tim pemasangan', 'category' => 'Operasional', 'date' => '18 Nov 2026', 'amount' => 'Rp 180.000', 'initial' => 'K'],
-    ];
-
-    $cashFlow = [
-        ['month' => 'Jun', 'income' => 52, 'expense' => 24],
-        ['month' => 'Jul', 'income' => 64, 'expense' => 31],
-        ['month' => 'Agu', 'income' => 58, 'expense' => 29],
-        ['month' => 'Sep', 'income' => 76, 'expense' => 40],
-        ['month' => 'Okt', 'income' => 84, 'expense' => 46],
-        ['month' => 'Nov', 'income' => 92, 'expense' => 51],
-    ];
+    $formatRupiah = static fn ($value) => 'Rp ' . number_format((float) $value, 0, ',', '.');
 @endphp
 
-@section('content')
 <div class="finance-page-heading">
     <div>
         <span class="finance-eyebrow">KEUANGAN / RINGKASAN</span>
         <h1>Dashboard Keuangan</h1>
         <p>Ringkasan pembayaran dan aktivitas keuangan Lowkey Decoration.</p>
     </div>
-    <button class="finance-period-button" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>
-        November 2026
-        <span>⌄</span>
-    </button>
+
+    <form method="GET" action="{{ route('keuangan.dashboard') }}" class="finance-period-form">
+        <label class="finance-period-label" for="financeMonth">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="16" rx="2" />
+                <path d="M7 3v4m10-4v4M3 10h18" />
+            </svg>
+            <input
+                type="month"
+                name="month"
+                id="financeMonth"
+                value="{{ $selectedMonth }}"
+                aria-label="Pilih periode dashboard"
+                onchange="this.form.submit()"
+            >
+        </label>
+    </form>
 </div>
 
 {{-- STATISTICS --}}
@@ -116,32 +76,54 @@
             <table class="finance-table">
                 <thead>
                     <tr>
-                        <th>Invoice</th>
+                        <th>Kode Reservasi</th>
                         <th>Pelanggan</th>
                         <th>Tanggal Acara</th>
-                        <th>Total</th>
+                        <th>Nominal</th>
                         <th>Status</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($payments as $payment)
+                    @forelse ($recentPayments as $payment)
+                        @php
+                            $customerName = $payment->user?->name ?? 'Pelanggan';
+                            $initial = mb_strtoupper(mb_substr($customerName, 0, 1));
+
+                            [$statusLabel, $statusClass] = match ($payment->status) {
+                                'valid' => $payment->payment_type === 'pelunasan'
+                                    ? ['Lunas', 'paid']
+                                    : ['DP Diterima', 'partial'],
+                                'ditolak' => ['Ditolak', 'rejected'],
+                                default => ['Menunggu Verifikasi', 'pending'],
+                            };
+                        @endphp
                         <tr class="finance-search-item">
-                            <td><span class="finance-invoice">{{ $payment['invoice'] }}</span></td>
+                            <td>
+                                <span class="finance-invoice">
+                                    {{ $payment->reservation?->reservation_code ?? 'PAY-' . str_pad($payment->id, 4, '0', STR_PAD_LEFT) }}
+                                </span>
+                            </td>
                             <td>
                                 <div class="finance-customer-cell">
-                                    <span class="finance-initial">{{ strtoupper(substr($payment['customer'], 0, 1)) }}</span>
-                                    <span>{{ $payment['customer'] }}</span>
+                                    <span class="finance-initial">{{ $initial }}</span>
+                                    <span>{{ $customerName }}</span>
                                 </div>
                             </td>
-                            <td>{{ $payment['date'] }}</td>
-                            <td class="finance-amount">{{ $payment['amount'] }}</td>
-                            <td><span class="finance-status {{ $payment['status_class'] }}">{{ $payment['status'] }}</span></td>
+                            <td>{{ $payment->reservation?->event_date?->format('d M Y') ?? '-' }}</td>
+                            <td class="finance-amount">{{ $formatRupiah($payment->amount) }}</td>
+                            <td>
+                                <span class="finance-status {{ $statusClass }}">{{ $statusLabel }}</span>
+                            </td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr>
+                            <td colspan="5" class="finance-empty-state">Belum ada transaksi pembayaran.</td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
-        <p class="finance-panel-footnote">Data contoh tampilan · Belum terhubung ke database.</p>
+        <p class="finance-panel-footnote">Menampilkan {{ $recentPayments->count() }} pembayaran terbaru dari database.</p>
     </article>
 
     <article class="finance-panel finance-petty-panel" id="kas-kecil">
@@ -159,26 +141,34 @@
         </div>
 
         <div class="finance-petty-list">
-            @foreach ($pettyCash as $item)
+            @forelse ($recentExpenses as $item)
+                @php
+                    $expenseTitle = $item->description ?: $item->category;
+                    $expenseInitial = mb_strtoupper(mb_substr($expenseTitle ?: 'K', 0, 1));
+                @endphp
                 <div class="finance-petty-item finance-search-item">
-                    <span class="finance-petty-avatar">{{ $item['initial'] }}</span>
+                    <span class="finance-petty-avatar">{{ $expenseInitial }}</span>
                     <div class="finance-petty-description">
-                        <strong>{{ $item['description'] }}</strong>
-                        <small>{{ $item['category'] }} · {{ $item['date'] }}</small>
+                        <strong>{{ $expenseTitle }}</strong>
+                        <small>
+                            {{ $item->category }} · {{ $item->transaction_date?->format('d M Y') ?? '-' }}
+                        </small>
                     </div>
-                    <span class="finance-petty-amount">− {{ $item['amount'] }}</span>
+                    <span class="finance-petty-amount">− {{ $formatRupiah($item->amount) }}</span>
                 </div>
-            @endforeach
+            @empty
+                <p class="finance-empty-state">Belum ada pengeluaran operasional.</p>
+            @endforelse
         </div>
 
         <div class="finance-balance-strip">
             <div>
                 <span>Saldo kas kecil saat ini</span>
-                <strong>Rp 1.550.000</strong>
+                <strong>{{ $formatRupiah($cashBalance) }}</strong>
             </div>
-            <span class="finance-balance-indicator">Tersedia</span>
+            <span class="finance-balance-indicator">{{ $cashBalance > 0 ? 'Tersedia' : 'Belum ada saldo' }}</span>
         </div>
-        <p class="finance-panel-footnote">Data contoh tampilan · Belum terhubung ke database.</p>
+        <p class="finance-panel-footnote">Saldo berdasarkan transaksi keuangan terakhir.</p>
     </article>
 </section>
 
@@ -191,7 +181,7 @@
             </span>
             <div>
                 <h2>Ringkasan Laporan Keuangan</h2>
-                <p>Perbandingan pemasukan dan pengeluaran bulan ini.</p>
+                <p>Perbandingan pemasukan dan pengeluaran {{ $monthLabel }}.</p>
             </div>
         </div>
         <a href="{{ url('/keuangan/laporan') }}" class="finance-text-link">Lihat Laporan <span>→</span></a>
@@ -202,38 +192,54 @@
             <div class="finance-report-metric">
                 <span class="finance-metric-dot income"></span>
                 <small>Total Pemasukan</small>
-                <strong>Rp 38.500.000</strong>
+                <strong>{{ $formatRupiah($monthlyIncome) }}</strong>
             </div>
             <div class="finance-report-metric">
                 <span class="finance-metric-dot expense"></span>
                 <small>Total Pengeluaran</small>
-                <strong>Rp 12.800.000</strong>
+                <strong>{{ $formatRupiah($monthlyExpense) }}</strong>
             </div>
             <div class="finance-report-metric net">
                 <span class="finance-metric-dot net-dot"></span>
                 <small>Selisih Pemasukan</small>
-                <strong>Rp 25.700.000</strong>
+                <strong>{{ $formatRupiah($netIncome) }}</strong>
             </div>
         </div>
 
-        <div class="finance-chart" role="img" aria-label="Grafik ilustrasi perbandingan pemasukan dan pengeluaran selama enam bulan">
+        <div class="finance-chart" role="img" aria-label="Grafik perbandingan pemasukan dan pengeluaran selama enam bulan">
             <div class="finance-chart-legend">
                 <span><i class="income"></i> Pemasukan</span>
                 <span><i class="expense"></i> Pengeluaran</span>
             </div>
             <div class="finance-bars">
-                @foreach ($cashFlow as $month)
+                @foreach ($chartLabels as $index => $label)
+                    @php
+                        $incomeHeight = $chartMax > 0
+                            ? ($chartIncome[$index] / $chartMax) * 100
+                            : 0;
+                        $expenseHeight = $chartMax > 0
+                            ? ($chartExpense[$index] / $chartMax) * 100
+                            : 0;
+                    @endphp
                     <div class="finance-bar-group">
                         <div class="finance-bar-pair">
-                            <span class="finance-bar income" style="height: {{ $month['income'] }}%"></span>
-                            <span class="finance-bar expense" style="height: {{ $month['expense'] }}%"></span>
+                            <span
+                                class="finance-bar income"
+                                style="height: {{ $incomeHeight }}%"
+                                title="Pemasukan: {{ $formatRupiah($chartIncome[$index]) }}"
+                            ></span>
+                            <span
+                                class="finance-bar expense"
+                                style="height: {{ $expenseHeight }}%"
+                                title="Pengeluaran: {{ $formatRupiah($chartExpense[$index]) }}"
+                            ></span>
                         </div>
-                        <small>{{ $month['month'] }}</small>
+                        <small>{{ $label }}</small>
                     </div>
                 @endforeach
             </div>
         </div>
     </div>
-    <p class="finance-panel-footnote">Ilustrasi laporan bulanan · Angka belum terhubung ke database.</p>
+    <p class="finance-panel-footnote">Grafik dihitung dari transaksi pemasukan dan pengeluaran di database.</p>
 </section>
 @endsection
