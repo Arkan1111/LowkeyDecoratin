@@ -5,10 +5,13 @@ use App\Http\Controllers\Auth\CustomerLoginController;
 use App\Http\Controllers\Auth\CustomerRegisterController;
 use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\CustomerQuotaController;
+use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\FinanceController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PettyCashController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-
 
 // ==========================================
 // BERANDA PUBLIK (LANDING PAGE CUSTOMER)
@@ -49,7 +52,6 @@ Route::middleware('guest')->group(function () {
     ])->middleware('throttle:5,1')
       ->name('customer.login.store');
 
-
     // REGISTER CUSTOMER
     Route::get('/register', [
         CustomerRegisterController::class,
@@ -76,7 +78,6 @@ Route::middleware('guest')->group(function () {
       ->name('admin.login.store');
 
 });
-
 
 // ==========================================
 // LOGOUT
@@ -164,8 +165,61 @@ Route::middleware(['auth', 'role:keuangan'])
     ->name('keuangan.')
     ->group(function () {
 
-        Route::get('/dashboard', function () {
-            return view('keuangan.dashboard');
-        })->name('dashboard');
+        Route::get('/dashboard', [FinanceController::class, 'index'])
+            ->name('dashboard');
+
+        Route::get('/laporan', [FinanceController::class, 'report'])
+            ->name('laporan');
+
+        Route::post('/transactions', [FinanceController::class, 'store'])
+            ->name('transactions.store');
+
+        Route::delete('/transactions/{transaction}', [FinanceController::class, 'destroy'])
+            ->name('transactions.destroy');
+
+        Route::get('/pembayaran', [PaymentController::class, 'index'])
+            ->name('pembayaran');
+
+        Route::put('/pembayaran/{order}/approve', [PaymentController::class, 'approve'])
+            ->name('pembayaran.approve');
+
+        Route::put('/pembayaran/{order}/reject', [PaymentController::class, 'reject'])
+            ->name('pembayaran.reject');
+
+        Route::get('/petty-cash', [PettyCashController::class, 'index'])
+            ->name('petty-cash');
+
+        Route::post('/petty-cash', [PettyCashController::class, 'store'])
+            ->name('petty-cash.store');
+
+        Route::put('/petty-cash/{pettyCash}', [PettyCashController::class, 'update'])
+            ->name('petty-cash.update');
+
+        Route::delete('/petty-cash/{pettyCash}', [PettyCashController::class, 'destroy'])
+            ->name('petty-cash.destroy');
+
+    });
+
+
+// ==========================================
+// CUSTOMER
+// ==========================================
+
+Route::middleware(['auth', 'role:customer'])
+    ->prefix('customer')
+    ->name('customer.')
+    ->group(function () {
+
+        Route::get('/dashboard', [CustomerController::class, 'index'])
+            ->name('dashboard');
+
+        Route::post('/checkout', [CustomerController::class, 'checkout'])
+            ->name('checkout');
+
+        Route::get('/orders', [CustomerController::class, 'orders'])
+            ->name('orders');
+
+        Route::post('/orders/{order}/payment', [PaymentController::class, 'submit'])
+            ->name('payment.submit');
 
     });

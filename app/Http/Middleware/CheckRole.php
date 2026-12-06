@@ -13,10 +13,13 @@ class CheckRole
         Closure $next,
         string ...$roles
     ): Response {
-
         $user = $request->user();
 
-        if (!$user || !in_array($user->role, $roles, true)) {
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
+        if (!in_array($user->role, $roles, true)) {
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
 
