@@ -13,3 +13,5 @@ import "../images/emaill.png";
 import "../images/lockk.png";
 import "../images/googlee.png";
 import "../css/keuangan-payments.css";
+import "../css/petty-cash.css";
+import "./petty-cash.js";
