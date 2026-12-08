@@ -29,6 +29,12 @@
             <button type="submit" class="lk-btn lk-btn-danger">Batalkan Reservasi</button>
         </form>
     @endif
+
+    @if ($reservation->status === 'selesai' && !$reservation->reviews()->where('user_id', Auth::id())->exists())
+        <a href="{{ route('reservations.reviews.create', $reservation) }}" class="lk-btn lk-btn-primary">Beri Ulasan</a>
+    @elseif ($reservation->status === 'selesai' && $reservation->reviews()->where('user_id', Auth::id())->exists())
+        <a href="{{ route('reservations.reviews.show', $reservation) }}" class="lk-btn lk-btn-outline">Lihat Ulasan Saya</a>
+    @endif
 </div>
 
 <section class="lk-panel" style="margin-bottom: 24px;">

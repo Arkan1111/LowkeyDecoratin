@@ -59,6 +59,16 @@
             </svg>
             <span>Mengelola Data Pengguna</span><i></i>
         </a>
+
+        <a href="{{ url('/admin/ulasan') }}" class="admin-nav-link {{ request()->is('admin/ulasan*') ? 'active' : '' }}" @if(request()->is('admin/ulasan*')) aria-current="page" @endif>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.2a3 3 0 0 0 3-3.8Z" />
+                <path d="M6 9H5a2 2 0 0 1 0-4h11a2 2 0 0 1 0 4H6Z" />
+                <path d="M18 16H7" />
+                <path d="M12 16h.01" />
+            </svg>
+            <span>Mengelola Ulasan</span><i></i>
+        </a>
     </nav>
 
     {{-- LOGOUT --}}

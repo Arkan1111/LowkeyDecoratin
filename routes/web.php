@@ -20,7 +20,13 @@ use Illuminate\Support\Facades\Route;
 
 
 Route::get('/', function () {
-    return view('customer.home');
+    $reviews = \App\Models\Review::approved()
+        ->with(['user', 'reservation'])
+        ->latest()
+        ->take(6)
+        ->get();
+
+    return view('customer.home', compact('reviews'));
 })->name('home');
 
 
@@ -222,6 +228,14 @@ Route::middleware(['auth', 'role:admin'])
             \App\Http\Controllers\Admin\UserController::class,
             'toggleStatus'
         ])->name('users.toggle-status');
+
+        // MENGELOLA ULASAN
+        Route::get('/ulasan', [\App\Http\Controllers\ReviewController::class, 'adminIndex'])
+            ->name('reviews.index');
+        Route::patch('/ulasan/{review}/setujui', [\App\Http\Controllers\ReviewController::class, 'approve'])
+            ->name('reviews.approve');
+        Route::delete('/ulasan/{review}/tolak', [\App\Http\Controllers\ReviewController::class, 'reject'])
+            ->name('reviews.reject');
     });
 
 
@@ -321,6 +335,13 @@ Route::middleware(['auth', 'role:customer'])
         Route::post('/reservasi/{reservation}/pembayaran', [CustomerPaymentController::class, 'store'])
             ->name('customer.reservations.payments.store');
 
+        // REVIEW ROUTES
+        Route::get('/reservasi/{reservation}/ulasan/buat', [\App\Http\Controllers\ReviewController::class, 'create'])
+            ->name('reservations.reviews.create');
+        Route::post('/reservasi/{reservation}/ulasan', [\App\Http\Controllers\ReviewController::class, 'store'])
+            ->name('reservations.reviews.store');
+        Route::get('/reservasi/{reservation}/ulasan', [\App\Http\Controllers\ReviewController::class, 'show'])
+            ->name('reservations.reviews.show');
     });
 
 
