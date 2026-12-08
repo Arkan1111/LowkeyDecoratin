@@ -91,7 +91,7 @@ $navigation = [
 
                 {{-- WHATSAPP CONTACT --}}
                 <a
-                    href="https://wa.me/6281234567890?text={{ urlencode('Halo Lowkey Decoration, saya ingin konsultasi dekorasi.') }}"
+                    href="https://wa.me/6282252539165?text={{ urlencode('Halo Lowkey Decoration, saya ingin konsultasi dekorasi.') }}"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="cust-contact">
@@ -121,7 +121,7 @@ $navigation = [
 
                     <span>
                         <small>KONSULTASI GRATIS</small>
-                        <strong>0812-3456-7890</strong>
+                        <strong>0822-5253-9165</strong>
                     </span>
 
                 </a>

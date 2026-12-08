@@ -1145,11 +1145,13 @@ body {
 }
 
 .cd-footer-contact {
-    display: inline-block !important;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 8px;
     padding: 10px 14px;
     border-radius: 7px;
-    background: #18382f;
-    color: white !important;
+    background: #f0eee8;
+    color: #777065 !important;
 }
 
 .cd-footer-bottom {

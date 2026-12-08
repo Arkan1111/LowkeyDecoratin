@@ -36,11 +36,15 @@
             <p>Diskusikan rancangan spesial wedding impian Anda.</p>
 
             <a
-                href="https://wa.me/6281234567890"
+                href="https://wa.me/6282252539165"
                 class="cd-footer-contact"
                 target="_blank"
                 rel="noopener noreferrer">
-                ☎ WhatsApp Concierge
+                <img
+                    src="{{ Vite::asset('resources/images/whatsapp.png') }}"
+                    alt="Lowkey Decoration"
+                    style="width: 18px !important; height: 18px !important; object-fit: contain;">
+                <span>Lowkey Decoration</span>
             </a>
         </div>
 

@@ -18,28 +18,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-// ==========================================
-// BERANDA PUBLIK (LANDING PAGE CUSTOMER)
-// ==========================================
 
 Route::get('/', function () {
     return view('customer.home');
 })->name('home');
 
 
-// ==========================================
-// CEK KUOTA CUSTOMER
-// ==========================================
-
 Route::get('/cek-kuota', [
     CustomerQuotaController::class,
     'index'
 ])->name('customer.cek-kuota');
 
-
-// ==========================================
-// KATALOG PAKET & INSPIRATION BOARD (PUBLIK)
-// ==========================================
 
 Route::get('/paket', [CatalogController::class, 'packages'])
     ->name('customer.packages');
@@ -54,38 +43,29 @@ Route::get('/inspirasi/{slug}', [CatalogController::class, 'showInspiration'])
     ->name('customer.inspirations.show');
 
 
-// ==========================================
-// ROUTE GUEST
-// ==========================================
 
 Route::middleware('guest')->group(function () {
 
-    // LOGIN UNIVERSAL (Customer + Admin + Keuangan)
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])
         ->middleware('throttle:5,1')
         ->name('login.store');
 
-    // REGISTER CUSTOMER
     Route::get('/register', [CustomerRegisterController::class, 'create'])->name('register');
     Route::post('/register', [CustomerRegisterController::class, 'store'])
         ->middleware('throttle:5,1')
         ->name('register.store');
 
-    // FORGOT PASSWORD - UNIVERSAL (Customer + Admin + Keuangan)
     Route::get('/forgot-password', [ForgotPasswordController::class, 'showCustomerForm'])->name('password.request');
     Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])
         ->middleware('throttle:1,1')
         ->name('password.email');
 
-    // RESET PASSWORD - UNIVERSAL (Customer + Admin + Keuangan)
     Route::get('/reset-password/{token}', [ResetPasswordController::class, 'showCustomerForm'])->name('password.reset');
     Route::post('/reset-password/{token}', [ResetPasswordController::class, 'reset'])->name('password.update');
 });
 
-// ==========================================
-// LOGOUT
-// ==========================================
+
 
 Route::post('/logout', function (Request $request) {
 
@@ -101,10 +81,6 @@ Route::post('/logout', function (Request $request) {
     );
 })->middleware('auth')->name('logout');
 
-
-// ==========================================
-// DASHBOARD ADMIN
-// ==========================================
 
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
@@ -321,10 +297,6 @@ Route::middleware(['auth', 'role:keuangan'])
     });
 
 
-// ==========================================
-// RESERVASI & PEMBAYARAN CUSTOMER
-// ==========================================
-
 Route::middleware(['auth', 'role:customer'])
     ->group(function () {
 
@@ -351,10 +323,6 @@ Route::middleware(['auth', 'role:customer'])
 
     });
 
-
-// ==========================================
-// CUSTOMER (CHECKOUT PRODUK LEGACY)
-// ==========================================
 
 Route::middleware(['auth', 'role:customer'])
     ->prefix('customer')
