@@ -184,7 +184,7 @@
                             <input type="checkbox" name="remember" value="1">
                             Ingat Saya
                         </label>
-                        <a href="#" class="auth-forgot" onclick="return false;">Lupa Kata Sandi?</a>
+                        <a href="{{ route('password.request') }}" class="auth-forgot">Lupa Kata Sandi?</a>
                     </div>
 
                     {{-- ERROR AUTENTIKASI --}}

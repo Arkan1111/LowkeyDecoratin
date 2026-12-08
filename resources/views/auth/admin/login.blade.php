@@ -164,13 +164,7 @@
                         @enderror
                     </div>
 
-                    <a
-                        href="#"
-                        class="auth-forgot"
-                        aria-disabled="true"
-                        onclick="return false;">
-                        Lupa Kata Sandi?
-                    </a>
+                    <a href="{{ route('admin.password.request') }}" class="auth-forgot">Lupa Kata Sandi?</a>
 
                     {{-- ERROR AUTENTIKASI --}}
                     @error('login')
