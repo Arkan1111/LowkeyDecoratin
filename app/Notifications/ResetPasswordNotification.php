@@ -19,7 +19,10 @@ class ResetPasswordNotification extends Notification
 
     public function toMail($notifiable): MailMessage
     {
-        $url = url('/reset-password/' . $this->token);
+        $url = route('password.reset', [
+            'token' => $this->token,
+            'email' => $notifiable->getEmailForPasswordReset(),
+        ]);
 
         return (new MailMessage)
             ->subject('Reset Kata Sandi - Lowkey Decoration')

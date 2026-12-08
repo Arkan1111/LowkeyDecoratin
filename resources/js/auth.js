@@ -1,13 +1,21 @@
 document.addEventListener("DOMContentLoaded", function () {
     // Menampilkan dan menyembunyikan password
-    const password = document.getElementById("password");
-    const toggle = document.getElementById("passwordToggle");
+    const toggles = document.querySelectorAll(".auth-password-toggle, #passwordToggle");
 
-    if (password && toggle) {
+    toggles.forEach(function (toggle) {
+        const wrapper = toggle.closest(".auth-input-wrapper");
+        const input = wrapper
+            ? wrapper.querySelector('input[type="password"], input[type="text"]')
+            : document.getElementById("password");
+
+        if (!input) {
+            return;
+        }
+
         toggle.addEventListener("click", function () {
-            const showPassword = password.type === "password";
+            const showPassword = input.type === "password";
 
-            password.type = showPassword ? "text" : "password";
+            input.type = showPassword ? "text" : "password";
 
             toggle.setAttribute(
                 "aria-label",
@@ -16,7 +24,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     : "Tampilkan kata sandi",
             );
         });
-    }
+    });
 
     // Pilihan Klien dan Admin
     const tabs = document.querySelectorAll(".auth-tab");

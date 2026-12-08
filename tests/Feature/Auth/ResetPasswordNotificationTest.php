@@ -17,6 +17,7 @@ class ResetPasswordNotificationTest extends TestCase
         $this->assertStringContainsString('Reset Kata Sandi', $mail->subject);
         $this->assertStringContainsString('Lowkey Decoration', $mail->render());
         $this->assertStringContainsString('fake-token-123', $mail->render());
+        $this->assertStringContainsString(urlencode($user->email), $mail->render());
         $this->assertStringContainsString('Test User', $mail->render());
     }
 }
