@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\CustomerLoginController;
 use App\Http\Controllers\Auth\CustomerRegisterController;
 use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Customer\CatalogController;
 use App\Http\Controllers\Customer\CustomerPaymentController;
 use App\Http\Controllers\Customer\ReservationController as CustomerReservationController;
@@ -120,6 +121,28 @@ Route::middleware('guest')->group(function () {
         'sendResetLinkEmail'
     ])->middleware('throttle:1,1')
         ->name('admin.password.email');
+
+    // RESET PASSWORD - CUSTOMER
+    Route::get('/reset-password/{token}', [
+        ResetPasswordController::class,
+        'showCustomerForm'
+    ])->name('password.reset');
+
+    Route::post('/reset-password/{token}', [
+        ResetPasswordController::class,
+        'reset'
+    ])->name('password.update');
+
+    // RESET PASSWORD - ADMIN
+    Route::get('/admin/reset-password/{token}', [
+        ResetPasswordController::class,
+        'showAdminForm'
+    ])->name('admin.password.reset');
+
+    Route::post('/admin/reset-password/{token}', [
+        ResetPasswordController::class,
+        'reset'
+    ])->name('admin.password.update');
 });
 
 // ==========================================
