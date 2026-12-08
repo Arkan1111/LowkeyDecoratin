@@ -37,15 +37,6 @@
                     </div>
                 </div>
 
-                <nav class="auth-tabs" aria-label="Pilihan portal login">
-                    <a href="{{ route('password.request') }}" class="auth-tab active" aria-current="page">
-                        Klien
-                    </a>
-                    <a href="{{ route('admin.password.request') }}" class="auth-tab">
-                        Admin / Tim
-                    </a>
-                </nav>
-
                 <div class="auth-notice">
                     <span class="auth-notice-icon" aria-hidden="true">♡</span>
                     <p>Link reset akan dikirim ke email terdaftar. Berlaku 60 menit.</p>

@@ -1,8 +1,7 @@
 <?php
 
-use App\Http\Controllers\Auth\CustomerLoginController;
+use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\CustomerRegisterController;
-use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Customer\CatalogController;
@@ -61,88 +60,27 @@ Route::get('/inspirasi/{slug}', [CatalogController::class, 'showInspiration'])
 
 Route::middleware('guest')->group(function () {
 
-    // LOGIN CUSTOMER
-    Route::get('/login', [
-        CustomerLoginController::class,
-        'create'
-    ])->name('login');
-
-    Route::post('/login', [
-        CustomerLoginController::class,
-        'store'
-    ])->middleware('throttle:5,1')
-        ->name('customer.login.store');
+    // LOGIN UNIVERSAL (Customer + Admin + Keuangan)
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('login.store');
 
     // REGISTER CUSTOMER
-    Route::get('/register', [
-        CustomerRegisterController::class,
-        'create'
-    ])->name('register');
-
-    Route::post('/register', [
-        CustomerRegisterController::class,
-        'store'
-    ])->middleware('throttle:5,1')
+    Route::get('/register', [CustomerRegisterController::class, 'create'])->name('register');
+    Route::post('/register', [CustomerRegisterController::class, 'store'])
+        ->middleware('throttle:5,1')
         ->name('register.store');
 
-
-    // LOGIN ADMIN & KEUANGAN
-    Route::get('/admin/login', [
-        AdminLoginController::class,
-        'create'
-    ])->name('admin.login');
-
-    Route::post('/admin/login', [
-        AdminLoginController::class,
-        'store'
-    ])->middleware('throttle:5,1')
-        ->name('admin.login.store');
-
-    // FORGOT PASSWORD - CUSTOMER
-    Route::get('/forgot-password', [
-        ForgotPasswordController::class,
-        'showCustomerForm'
-    ])->name('password.request');
-
-    Route::post('/forgot-password', [
-        ForgotPasswordController::class,
-        'sendResetLinkEmail'
-    ])->middleware('throttle:1,1')
+    // FORGOT PASSWORD - UNIVERSAL (Customer + Admin + Keuangan)
+    Route::get('/forgot-password', [ForgotPasswordController::class, 'showCustomerForm'])->name('password.request');
+    Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])
+        ->middleware('throttle:1,1')
         ->name('password.email');
 
-    // FORGOT PASSWORD - ADMIN
-    Route::get('/admin/forgot-password', [
-        ForgotPasswordController::class,
-        'showAdminForm'
-    ])->name('admin.password.request');
-
-    Route::post('/admin/forgot-password', [
-        ForgotPasswordController::class,
-        'sendResetLinkEmail'
-    ])->middleware('throttle:1,1')
-        ->name('admin.password.email');
-
-    // RESET PASSWORD - CUSTOMER
-    Route::get('/reset-password/{token}', [
-        ResetPasswordController::class,
-        'showCustomerForm'
-    ])->name('password.reset');
-
-    Route::post('/reset-password/{token}', [
-        ResetPasswordController::class,
-        'reset'
-    ])->name('password.update');
-
-    // RESET PASSWORD - ADMIN
-    Route::get('/admin/reset-password/{token}', [
-        ResetPasswordController::class,
-        'showAdminForm'
-    ])->name('admin.password.reset');
-
-    Route::post('/admin/reset-password/{token}', [
-        ResetPasswordController::class,
-        'reset'
-    ])->name('admin.password.update');
+    // RESET PASSWORD - UNIVERSAL (Customer + Admin + Keuangan)
+    Route::get('/reset-password/{token}', [ResetPasswordController::class, 'showCustomerForm'])->name('password.reset');
+    Route::post('/reset-password/{token}', [ResetPasswordController::class, 'reset'])->name('password.update');
 });
 
 // ==========================================

@@ -35,15 +35,6 @@
                     </div>
                 </div>
 
-                <nav class="auth-tabs" aria-label="Pilihan portal login">
-                    <a href="{{ route('password.request') }}" class="auth-tab active" aria-current="page">
-                        Klien
-                    </a>
-                    <a href="{{ route('admin.password.request') }}" class="auth-tab">
-                        Admin / Tim
-                    </a>
-                </nav>
-
                 <form action="{{ route('password.update', ['token' => $token]) }}" method="POST" class="auth-form">
                     @csrf
                     <input type="hidden" name="email" value="{{ $email ?? old('email') }}">

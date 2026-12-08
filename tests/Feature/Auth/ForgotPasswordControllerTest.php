@@ -32,9 +32,9 @@ class ForgotPasswordControllerTest extends TestCase
 
         $user = User::factory()->create(['role' => 'admin', 'email' => 'admin@test.com']);
 
-        $response = $this->post('/admin/forgot-password', ['email' => 'admin@test.com']);
+        $response = $this->post('/forgot-password', ['email' => 'admin@test.com']);
 
-        $response->assertRedirect('/admin/forgot-password')
+        $response->assertRedirect('/forgot-password')
                  ->assertSessionHas('status', 'Link reset kata sandi telah dikirim ke email Anda.');
 
         Notification::assertSentTo($user, ResetPasswordNotification::class);

@@ -71,23 +71,7 @@
                     </div>
                 </div>
 
-                {{-- NAVIGASI LOGIN KLIEN / ADMIN --}}
-                <nav class="auth-tabs" aria-label="Pilihan portal login">
-                    <a
-                        href="{{ route('login') }}"
-                        class="auth-tab active"
-                        aria-current="page">
-                        Masuk sebagai Klien
-                    </a>
-
-                    <a
-                        href="{{ route('admin.login') }}"
-                        class="auth-tab">
-                        Portal Admin / Tim
-                    </a>
-                </nav>
-
-                {{-- INFORMASI UNTUK KLIEN --}}
+                {{-- INFORMASI UNTUK PENGGUNA --}}
                 <div class="auth-notice">
                     <span class="auth-notice-icon" aria-hidden="true">♡</span>
                     <p>
@@ -96,9 +80,9 @@
                     </p>
                 </div>
 
-                {{-- FORM LOGIN KLIEN --}}
+                {{-- FORM LOGIN UNIVERSAL --}}
                 <form
-                    action="{{ route('customer.login.store') }}"
+                    action="{{ route('login.store') }}"
                     method="POST"
                     class="auth-form">
                     @csrf

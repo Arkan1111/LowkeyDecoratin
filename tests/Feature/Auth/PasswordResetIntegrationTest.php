@@ -57,16 +57,16 @@ class PasswordResetIntegrationTest extends TestCase
         $user = User::factory()->create(['role' => 'admin', 'email' => 'admin@test.com', 'password' => bcrypt('oldpass')]);
         $token = $this->createResetToken($user);
 
-        $this->post('/admin/forgot-password', ['email' => 'admin@test.com'])
-             ->assertRedirect('/admin/forgot-password');
+        $this->post('/forgot-password', ['email' => 'admin@test.com'])
+             ->assertRedirect('/forgot-password');
 
-        $this->post('/admin/reset-password/' . $token, [
+        $this->post('/reset-password/' . $token, [
             'email' => $user->email,
             'password' => 'newpassword123',
             'password_confirmation' => 'newpassword123',
-        ])->assertRedirect('/admin/login');
+        ])->assertRedirect('/login');
 
-        $this->post('/admin/login', [
+        $this->post('/login', [
             'email' => $user->email,
             'password' => 'newpassword123',
         ])->assertRedirect('/admin/dashboard');

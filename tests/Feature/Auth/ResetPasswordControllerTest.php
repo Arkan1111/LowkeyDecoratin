@@ -47,13 +47,13 @@ class ResetPasswordControllerTest extends TestCase
         $user = User::factory()->create(['role' => 'admin', 'password' => bcrypt('oldpass')]);
         $token = $this->createResetToken($user);
 
-        $response = $this->post('/admin/reset-password/' . $token, [
+        $response = $this->post('/reset-password/' . $token, [
             'email' => $user->email,
             'password' => 'newpassword123',
             'password_confirmation' => 'newpassword123',
         ]);
 
-        $response->assertRedirect('/admin/login')
+        $response->assertRedirect('/login')
                  ->assertSessionHas('status', 'Kata sandi berhasil direset. Silakan login.');
 
         $this->assertTrue(Hash::check('newpassword123', $user->fresh()->password));

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
 
-class CustomerLoginController extends Controller
+class LoginController extends Controller
 {
     public function create()
     {
@@ -26,14 +26,12 @@ class CustomerLoginController extends Controller
             'password.required' => 'Password wajib diisi.',
         ]);
 
-        $user = User::where('email', strtolower(trim($validated['email'])))
-            ->where('role', 'customer')
-            ->first();
+        $user = User::where('email', strtolower(trim($validated['email'])))->first();
 
         if (!$user || !Hash::check($validated['password'], $user->password)) {
             return back()
                 ->withErrors([
-                    'login' => 'Email atau password klien tidak sesuai.'
+                    'login' => 'Email atau password tidak sesuai.'
                 ])
                 ->onlyInput('email');
         }
@@ -41,6 +39,11 @@ class CustomerLoginController extends Controller
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
-        return redirect()->intended('/');
+        // Redirect sesuai role
+        return match ($user->role) {
+            'admin' => redirect()->intended('/admin/dashboard'),
+            'keuangan' => redirect()->intended('/keuangan/dashboard'),
+            default => redirect()->intended('/'), // customer
+        };
     }
 }

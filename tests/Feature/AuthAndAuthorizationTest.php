@@ -20,7 +20,7 @@ class AuthAndAuthorizationTest extends TestCase
             'role' => 'customer',
         ]);
 
-        $response = $this->post(route('customer.login.store'), [
+        $response = $this->post(route('login.store'), [
             'email' => 'pelanggan@lowkey.test',
             'password' => 'password123',
         ]);
@@ -53,34 +53,38 @@ class AuthAndAuthorizationTest extends TestCase
         ]);
 
         // Password salah
-        $this->post(route('customer.login.store'), [
+        $this->post(route('login.store'), [
             'email' => 'pelanggan@lowkey.test',
             'password' => 'salahpassword',
         ])->assertSessionHasErrors('login');
         $this->assertGuest();
 
-        // Akun admin ditolak di login customer
-        $this->post(route('customer.login.store'), [
+        // Akun admin login via unified form -> redirects to admin dashboard
+        $this->post(route('login.store'), [
             'email' => 'admin@lowkey.test',
             'password' => 'password123',
-        ])->assertSessionHasErrors('login');
-        $this->assertGuest();
+        ])->assertRedirect('/admin/dashboard');
+        $this->assertAuthenticatedAs(User::where('email', 'admin@lowkey.test')->first());
 
-        // Akun keuangan ditolak di login customer
-        $this->post(route('customer.login.store'), [
+        $this->post(route('logout'));
+
+        // Akun keuangan login via unified form -> redirects to keuangan dashboard
+        $this->post(route('login.store'), [
             'email' => 'keuangan@lowkey.test',
             'password' => 'password123',
-        ])->assertSessionHasErrors('login');
-        $this->assertGuest();
+        ])->assertRedirect('/keuangan/dashboard');
+        $this->assertAuthenticatedAs(User::where('email', 'keuangan@lowkey.test')->first());
+
+        $this->post(route('logout'));
 
         // Email tidak terdaftar
-        $this->post(route('customer.login.store'), [
+        $this->post(route('login.store'), [
             'email' => 'tidakada@lowkey.test',
             'password' => 'password123',
         ])->assertSessionHasErrors('login');
 
         // Format email tidak valid & field kosong
-        $this->post(route('customer.login.store'), [
+        $this->post(route('login.store'), [
             'email' => 'bukan-email',
             'password' => '',
         ])->assertSessionHasErrors(['email', 'password']);
@@ -109,15 +113,17 @@ class AuthAndAuthorizationTest extends TestCase
             'role' => 'keuangan',
         ]);
 
-        // Customer ditolak di portal admin/keuangan
-        $this->post(route('admin.login.store'), [
+        // Customer login via unified form -> redirects to customer home
+        $this->post(route('login.store'), [
             'email' => $customer->email,
             'password' => 'password123',
-        ])->assertSessionHasErrors('login');
-        $this->assertGuest();
+        ])->assertRedirect('/');
+        $this->assertAuthenticatedAs($customer);
 
-        // Admin masuk ke admin dashboard
-        $this->post(route('admin.login.store'), [
+        $this->post(route('logout'));
+
+        // Admin login via unified form -> redirects to admin dashboard
+        $this->post(route('login.store'), [
             'email' => $admin->email,
             'password' => 'password123',
         ])->assertRedirect('/admin/dashboard');
@@ -125,8 +131,8 @@ class AuthAndAuthorizationTest extends TestCase
 
         $this->post(route('logout'));
 
-        // Keuangan masuk ke keuangan dashboard
-        $this->post(route('admin.login.store'), [
+        // Keuangan login via unified form -> redirects to keuangan dashboard
+        $this->post(route('login.store'), [
             'email' => $keuangan->email,
             'password' => 'password123',
         ])->assertRedirect('/keuangan/dashboard');

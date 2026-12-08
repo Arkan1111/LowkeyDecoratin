@@ -14,11 +14,6 @@ class ForgotPasswordController extends Controller
         return view('auth.forgot-password');
     }
 
-    public function showAdminForm()
-    {
-        return view('auth.admin.forgot-password');
-    }
-
     public function sendResetLinkEmail(Request $request)
     {
         $request->validate([
@@ -28,17 +23,12 @@ class ForgotPasswordController extends Controller
             'email.email' => 'Format email tidak valid.',
         ]);
 
-        $isAdminRoute = $request->is('admin/*');
-        $roles = $isAdminRoute ? ['admin', 'keuangan'] : ['customer'];
-
-        $user = User::where('email', strtolower(trim($request->email)))
-            ->whereIn('role', $roles)
-            ->first();
+        // Universal: allow any role (customer, admin, keuangan)
+        $user = User::where('email', strtolower(trim($request->email)))->first();
 
         if (!$user) {
             // Return generic success to prevent email enumeration
-            $redirectRoute = $isAdminRoute ? 'admin.password.request' : 'password.request';
-            return redirect()->route($redirectRoute)
+            return redirect()->route('password.request')
                 ->with('status', 'Link reset kata sandi telah dikirim ke email Anda.');
         }
 
@@ -47,13 +37,11 @@ class ForgotPasswordController extends Controller
         );
 
         if ($status === Password::RESET_LINK_SENT) {
-            $redirectRoute = $isAdminRoute ? 'admin.password.request' : 'password.request';
-            return redirect()->route($redirectRoute)
+            return redirect()->route('password.request')
                 ->with('status', 'Link reset kata sandi telah dikirim ke email Anda.');
         }
 
-        $redirectRoute = $isAdminRoute ? 'admin.password.request' : 'password.request';
-        return redirect()->route($redirectRoute)
+        return redirect()->route('password.request')
             ->withErrors(['email' => __($status)]);
     }
 }

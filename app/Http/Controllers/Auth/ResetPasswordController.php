@@ -16,11 +16,6 @@ class ResetPasswordController extends Controller
         return view('auth.reset-password', ['token' => $token, 'email' => $request->query('email')]);
     }
 
-    public function showAdminForm(Request $request, string $token)
-    {
-        return view('auth.admin.reset-password', ['token' => $token, 'email' => $request->query('email')]);
-    }
-
     public function reset(Request $request)
     {
         // Merge route token into request data
@@ -38,16 +33,10 @@ class ResetPasswordController extends Controller
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 
-        $isAdminRoute = $request->is('admin/*');
-        $roles = $isAdminRoute ? ['admin', 'keuangan'] : ['customer'];
-
+        // Universal: allow any role (customer, admin, keuangan)
         $status = Password::broker()->reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
-            function (User $user, string $password) use ($roles) {
-                // Verify user role matches route
-                if (!in_array($user->role, $roles)) {
-                    throw new \Exception('Role tidak cocok');
-                }
+            function (User $user, string $password) {
                 $user->forceFill([
                     'password' => Hash::make($password),
                     'remember_token' => Str::random(60),
@@ -56,8 +45,7 @@ class ResetPasswordController extends Controller
         );
 
         if ($status === Password::PASSWORD_RESET) {
-            $redirect = $isAdminRoute ? '/admin/login' : '/login';
-            return redirect($redirect)->with('status', 'Kata sandi berhasil direset. Silakan login.');
+            return redirect()->route('login')->with('status', 'Kata sandi berhasil direset. Silakan login.');
         }
 
         return back()->withErrors(['email' => [__($status)]]);
