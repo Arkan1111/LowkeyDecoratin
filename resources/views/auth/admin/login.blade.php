@@ -181,25 +181,8 @@
 
                     {{-- TOMBOL LOGIN ADMIN / TIM --}}
                     <button type="submit" class="auth-submit">
-                        MASUK KE PORTAL ADMIN / TIM
-                        <span aria-hidden="true">→</span>
-                    </button>
-
-                    {{-- LOGIN GOOGLE BELUM DIAKTIFKAN --}}
-                    <div class="auth-divider">
-                        <span>ATAU MASUK DENGAN</span>
-                    </div>
-
-                    <button
-                        type="button"
-                        class="auth-google"
-                        disabled
-                        title="Login Google belum diaktifkan">
-                        <img
-                            src="{{ Vite::asset('resources/images/googlee.png') }}"
-                            alt="Lowkey Decoration"
-                            style="width: 15px !important; height: 15px !important; object-fit: contain;">
-                        Lanjutkan dengan Google
+                        MASUK 
+                        <span aria-hidden="true"></span>
                     </button>
 
                 </form>

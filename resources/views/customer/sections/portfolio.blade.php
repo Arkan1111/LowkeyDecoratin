@@ -10,12 +10,6 @@
             <h2>Sentuhan Artistik untuk Momen Sakral</h2>
         </div>
 
-        <p>
-            Harmonisasi elemen kayu artistik, flora semi-fresh
-            & fresh import, serta tata pencahayaan hangat
-            berstandar arsitektural.
-        </p>
-
     </div>
 
     {{-- AMBIL DATA DARI DATABASE (HANYA YANG DIPUBLIKASIKAN) --}}

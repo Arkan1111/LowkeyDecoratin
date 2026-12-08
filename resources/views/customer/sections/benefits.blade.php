@@ -24,9 +24,7 @@
 
     <div class="cd-benefit-right">
 
-        <span class="cd-section-label">KOMITMEN PELAYANAN</span>
-
-        <h2>Kenapa Memilih Loki Decoration?</h2>
+        <h2>Kenapa Memilih Lowkey Decoration?</h2>
 
         <p>
             Kami menyadari setiap momen sakral tidak dapat diulang.

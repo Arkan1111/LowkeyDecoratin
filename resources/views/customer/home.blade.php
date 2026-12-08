@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Loki Decoration - Wedding Organizer</title>
+    <title>Lowkey Decoration</title>
 
     @vite([
     'resources/css/app.css',

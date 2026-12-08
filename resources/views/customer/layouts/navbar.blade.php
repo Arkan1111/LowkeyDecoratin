@@ -151,7 +151,7 @@ $navigation = [
                     </div>
                 @else
                     <a href="{{ route('login') }}" class="cust-login-button">
-                        Login Klien / Admin
+                        Login
                     </a>
                 @endauth
 

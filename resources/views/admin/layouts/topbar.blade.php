@@ -10,11 +10,6 @@
             <span>{{ now()->locale('id')->translatedFormat('l, d M Y') }}</span>
         </div>
 
-        <button type="button" class="admin-icon-button" aria-label="Notifikasi">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
-            <i></i>
-        </button>
-
         <button type="button" class="admin-profile-button" aria-label="Profil admin">
             <span class="admin-avatar">A</span>
             <span class="admin-profile-name">Admin</span>

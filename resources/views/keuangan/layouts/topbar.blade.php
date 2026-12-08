@@ -14,11 +14,6 @@
             <span id="financeCurrentDate">Jumat, 20 November 2026</span>
         </div>
 
-        <button class="finance-icon-button" type="button" aria-label="Notifikasi">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Zm-8 12h4"/></svg>
-            <i></i>
-        </button>
-
         <button class="finance-profile" type="button">
             <span class="finance-avatar">K</span>
             <span class="finance-profile-name">Keuangan</span>

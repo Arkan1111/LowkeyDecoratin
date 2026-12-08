@@ -47,7 +47,7 @@
     </div>
 
     <div class="cd-footer-bottom">
-        <span>© 2026 Loki Decoration. All rights reserved.</span>
+        <span>© 2026 Lowkey Decoration. All rights reserved.</span>
         <span>Syarat & Ketentuan · Kebijakan Privasi</span>
     </div>
 

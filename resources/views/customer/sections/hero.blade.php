@@ -4,7 +4,7 @@
     <div class="cd-hero-content">
 
         <span class="cd-badge">
-            LOWKEY DECORATION • WEDDING SPECIALIST
+            LOWKEY DECORATION
         </span>
 
         <span class="cd-eyebrow">
@@ -38,18 +38,18 @@
         <div class="cd-statistics">
 
             <div>
-                <strong>500+</strong>
-                <span>Momen Sakral Terwujud</span>
+                <strong></strong>
+                <span></span>
             </div>
 
             <div>
-                <strong>100%</strong>
-                <span>Garansi Tepat Waktu</span>
+                <strong></strong>
+                <span></span>
             </div>
 
             <div>
-                <strong>4.9/5</strong>
-                <span>Rating Pelanggan</span>
+                <strong></strong>
+                <span></span>
             </div>
 
         </div>
@@ -62,16 +62,6 @@
             src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85"
             alt="Dekorasi Pernikahan Lowkey Decoration"
         >
-
-        <div class="cd-image-caption">
-
-            <span>✦ SIGNATURE COMPOSITION</span>
-
-            <strong>
-                Elegant Wedding Decoration
-            </strong>
-
-        </div>
 
     </div>
 
@@ -113,7 +103,7 @@
     </div>
 
     <button type="submit" class="cd-check-button">
-        ⌕ Cek Kuota
+        Cek Kuota
     </button>
 
 </form>
