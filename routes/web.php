@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\CustomerLoginController;
 use App\Http\Controllers\Auth\CustomerRegisterController;
 use App\Http\Controllers\Auth\AdminLoginController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Customer\CatalogController;
 use App\Http\Controllers\Customer\CustomerPaymentController;
 use App\Http\Controllers\Customer\ReservationController as CustomerReservationController;
@@ -95,6 +96,30 @@ Route::middleware('guest')->group(function () {
         'store'
     ])->middleware('throttle:5,1')
         ->name('admin.login.store');
+
+    // FORGOT PASSWORD - CUSTOMER
+    Route::get('/forgot-password', [
+        ForgotPasswordController::class,
+        'showCustomerForm'
+    ])->name('password.request');
+
+    Route::post('/forgot-password', [
+        ForgotPasswordController::class,
+        'sendResetLinkEmail'
+    ])->middleware('throttle:1,1')
+        ->name('password.email');
+
+    // FORGOT PASSWORD - ADMIN
+    Route::get('/admin/forgot-password', [
+        ForgotPasswordController::class,
+        'showAdminForm'
+    ])->name('admin.password.request');
+
+    Route::post('/admin/forgot-password', [
+        ForgotPasswordController::class,
+        'sendResetLinkEmail'
+    ])->middleware('throttle:1,1')
+        ->name('admin.password.email');
 });
 
 // ==========================================
